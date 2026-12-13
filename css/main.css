@@ -1483,6 +1483,20 @@ pre.wp-block-code {
 }
 .post-content img { border-radius: var(--radius); margin: 1.5rem 0; }
 
+/* Image/gallery/embed captions (block editor <figcaption>, classic [caption]):
+   smaller, centered, and in --text (≈ 6.8:1 on the page) so they read as a
+   caption under the image rather than another paragraph. */
+.post-content figcaption,
+.post-content .wp-element-caption,
+.post-content .wp-caption-text {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--text);
+  text-align: center;
+}
+
 /* Image alignment / text-wrap */
 .post-content .alignleft,
 .post-content figure.alignleft,
