@@ -1486,6 +1486,10 @@ pre.wp-block-code {
 /* Image/gallery/embed captions (block editor <figcaption>, classic [caption]):
    smaller, centered, and in --text (≈ 6.8:1 on the page) so they read as a
    caption under the image rather than another paragraph. */
+/* The space around an image belongs to its figure, so the caption sits
+   right under the image and the next paragraph gets the room instead. */
+.post-content figure { margin: 1.5rem 0 2rem; }
+.post-content figure img { margin: 0; }
 .post-content figcaption,
 .post-content .wp-element-caption,
 .post-content .wp-caption-text {
