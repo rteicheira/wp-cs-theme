@@ -9,9 +9,9 @@
 			<?php echo esc_html( single_term_title( '', false ) ); ?>
 		</h1>
 		<?php
-		$term = get_queried_object();
-		if ( $term instanceof WP_Term && $term->description ) : ?>
-			<p class="section-sub"><?php echo esc_html( $term->description ); ?></p>
+		$rt_term = get_queried_object();
+		if ( $rt_term instanceof WP_Term && $rt_term->description ) : ?>
+			<p class="section-sub"><?php echo esc_html( $rt_term->description ); ?></p>
 		<?php endif; ?>
 
 		<?php

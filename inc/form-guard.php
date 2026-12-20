@@ -141,7 +141,8 @@ function rt_form_guard_check( $form_id, $args = array() ) {
 	);
 
 	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- public forms; see file header. Values are only compared.
-	$honeypot = isset( $_POST[ RT_HONEYPOT_FIELD ] ) ? (string) wp_unslash( $_POST[ RT_HONEYPOT_FIELD ] ) : '';
+	// A list instead of text (field[]=…) is never sent by the real form: count it as filled, without PHP's "Array to string conversion" warning.
+	$honeypot = isset( $_POST[ RT_HONEYPOT_FIELD ] ) ? ( is_string( $_POST[ RT_HONEYPOT_FIELD ] ) ? wp_unslash( $_POST[ RT_HONEYPOT_FIELD ] ) : 'x' ) : '';
 	$token    = isset( $_POST['rt_ts'] ) && is_string( $_POST['rt_ts'] ) ? wp_unslash( $_POST['rt_ts'] ) : '';
 	// phpcs:enable
 
@@ -271,7 +272,7 @@ function rt_comment_no_url( $commentdata ) {
 		return $commentdata;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification -- only checks whether a field the form doesn't have was sent.
-	$sent_url = isset( $_POST['url'] ) ? trim( (string) wp_unslash( $_POST['url'] ) ) : '';
+	$sent_url = isset( $_POST['url'] ) ? ( is_string( $_POST['url'] ) ? trim( wp_unslash( $_POST['url'] ) ) : 'x' ) : ''; // A list counts as sent (see the honeypot check).
 	if ( '' !== $sent_url && did_action( 'pre_comment_on_post' ) && ! is_user_logged_in() ) {
 		wp_die(
 			esc_html__( 'Your comment couldn\'t be verified as coming from a person. Please go back and try again.', 'russteicheira' ),

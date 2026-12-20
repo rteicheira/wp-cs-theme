@@ -114,12 +114,10 @@ function rt_reading_time() {
 
 // ── TABLE OF CONTENTS ─────────────────────────────────────────
 // Injects stable IDs into h2/h3/h4 headings that don't already have one.
-// Runs at priority 20 (after wpautop at 10) so the IDs are present both
-// when the_content() renders the post and when rt_get_toc() pre-renders it.
-add_filter( 'the_content', function ( $content ) {
-    if ( ! is_singular() ) {
-        return $content;
-    }
+// The same function runs on the_content (priority 20, after wpautop and
+// wptexturize at 10) and inside rt_get_toc(), so the TOC links always match
+// the headings' IDs.
+function rt_add_heading_ids( $content ) {
     $used = array();
     return preg_replace_callback(
         '/<h([234])\b([^>]*)>(.*?)<\/h\1>/is',
@@ -139,14 +137,19 @@ add_filter( 'the_content', function ( $content ) {
         },
         $content
     );
+}
+add_filter( 'the_content', function ( $content ) {
+    return is_singular() ? rt_add_heading_ids( $content ) : $content;
 }, 20 );
 
-// Builds the TOC by running the full the_content filter chain so the ID
-// injection above fires before we parse headings. Only h2/h3 appear in the
-// list (h4 gets an anchor but is too granular to list). Returns '' if fewer
-// than 3 qualifying headings are found.
+// Builds the TOC from the post's headings. Only the steps that shape heading
+// text and IDs run here (blocks, typography, the ID injection above), not the
+// whole the_content chain: running every content filter a second time would
+// double the work and repeat side effects of plugin filters (counters,
+// one-time enqueues). Only h2/h3 appear in the list (h4 gets an anchor but is
+// too granular to list). Returns '' if fewer than 3 qualifying headings are found.
 function rt_get_toc() {
-    $content = apply_filters( 'the_content', get_post_field( 'post_content', get_the_ID() ) );
+    $content = rt_add_heading_ids( wptexturize( do_blocks( get_post_field( 'post_content', get_the_ID() ) ) ) );
     if ( ! preg_match_all(
         '/<h([23])\b[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)<\/h\1>/is',
         $content,
@@ -217,7 +220,7 @@ function rt_related_posts() {
         $html .= '<article class="related-post">';
         if ( has_post_thumbnail() ) {
             $html .= '<a class="related-post__thumb" href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">'
-                . get_the_post_thumbnail( null, 'blog-card' )
+                . get_the_post_thumbnail( null, 'blog-card', array( 'loading' => 'lazy' ) ) // Always below the article.
                 . '</a>';
         }
         $html .= '<div class="related-post__body">'
@@ -1248,7 +1251,20 @@ if ( ! function_exists( 'rt_send_security_headers' ) ) {
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 		header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
-		header( "Content-Security-Policy: default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';{$frame_src} frame-ancestors 'none';" );
+		// frame-ancestors 'self' (not 'none') so the Customizer can show its
+		// same-site preview frame; Gravatar serves comment avatars.
+		$csp = "default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com; font-src 'self';{$frame_src} frame-ancestors 'self';";
+		/**
+		 * Filters the Content-Security-Policy header the theme sends on front-end
+		 * pages. Return '' to send none, e.g. when the host or a CDN sets its own
+		 * (production replaces it with a Cloudflare Transform Rule; see README).
+		 *
+		 * @param string $csp The policy.
+		 */
+		$csp = (string) apply_filters( 'rt_content_security_policy', $csp );
+		if ( '' !== $csp ) {
+			header( 'Content-Security-Policy: ' . $csp );
+		}
 		if ( is_ssl() ) {
 			header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
 		}

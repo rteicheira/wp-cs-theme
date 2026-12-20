@@ -19,8 +19,8 @@
 			$cats = get_the_category();
 			if ( $cats ) {
 				echo ' &middot; ';
-				foreach ( $cats as $i => $cat ) {
-					echo '<a href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>';
+				foreach ( $cats as $i => $rt_cat ) {
+					echo '<a href="' . esc_url( get_category_link( $rt_cat ) ) . '">' . esc_html( $rt_cat->name ) . '</a>';
 					if ( $i < count( $cats ) - 1 ) echo ', ';
 				}
 			}
@@ -73,9 +73,9 @@
 		$tags = get_the_tags();
 		if ( $tags ) : ?>
 			<div class="post-tags">
-				<?php foreach ( $tags as $tag ) : ?>
-					<a href="<?php echo esc_url( get_tag_link( $tag ) ); ?>" class="post-tag">
-						#<?php echo esc_html( $tag->name ); ?>
+				<?php foreach ( $tags as $rt_tag ) : ?>
+					<a href="<?php echo esc_url( get_tag_link( $rt_tag ) ); ?>" class="post-tag">
+						#<?php echo esc_html( $rt_tag->name ); ?>
 					</a>
 				<?php endforeach; ?>
 			</div>

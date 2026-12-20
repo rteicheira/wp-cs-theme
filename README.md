@@ -1,15 +1,7 @@
 # Cybersecurity & Compliance Portfolio WordPress Theme
 
 >[!IMPORTANT]
-> To be completely transparent up front: this theme was *developed with the assistance of Claude*. If AI-generated code isn't your thing, this might not be the project for you.
->
-> While I highly respect and support developers who write everything from scratch, I had a highly specific vision in mind for this theme that I couldn't find anywhere else. Additionally, I wanted a hands-on project to level up my AI-assisted workflows, something that is increasingly relevant for my professional work. While I use AI for my daily analytics and scripting on the job, I hadn't yet built a project of this scale completely from the ground up.
->
-> Over the weeks, I've poured countless hours into this theme—tweaking components and constantly steering Claude to get it to do exactly what I wanted (Skynet isn't taking over just yet, trust me). Interestingly, for a tool designed to maximize efficiency, it introduced a massive amount of technical debt; I spent a day and a half solely troubleshooting and squashing bugs.
->
-> Thank you for checking it out! If you decide to use it, I'd love to hear your feedback. **Please note that I do not currently plan to publish this to the official WordPress repository**. If you find this there, it wasn't published by me.
->
-> ~Russ
+> **I do not currently plan to publish this theme to the official WordPress theme repository.** If you find it there, it wasn't published by me.
 
 [![CodeQL](https://github.com/rteicheira/wp-cs-theme/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/rteicheira/wp-cs-theme/actions/workflows/github-code-scanning/codeql) [![PHPMD](https://github.com/rteicheira/wp-cs-theme/actions/workflows/phpmd.yml/badge.svg)](https://github.com/rteicheira/wp-cs-theme/actions/workflows/phpmd.yml)
 
@@ -22,7 +14,9 @@ The homepage is assembled from independently controlled sections, each with conf
 > [!important]
 > **Minimum Requirements:** ![Static Badge](https://img.shields.io/badge/WordPress-v._6.2%2B-green) ![Static Badge](https://img.shields.io/badge/PHP-v._7.4-blue) ![Static Badge](https://img.shields.io/badge/MySQL_/_MariaDB-v._5.7_/_10.3_-blue)
 >
-> **Recommended Requirements:** ![Static Badge](https://img.shields.io/badge/WordPress-v._7.1%2B-green) ![Static Badge](https://img.shields.io/badge/PHP-v._8.0-blue) ![Static Badge](https://img.shields.io/badge/MySQL_/_MariaDB-v._8.0_/_10.6_-blue)
+> **Recommended Requirements:** ![Static Badge](https://img.shields.io/badge/WordPress-v._7.2%2B-green) ![Static Badge](https://img.shields.io/badge/PHP-v._8.3%2B-blue) ![Static Badge](https://img.shields.io/badge/MySQL_/_MariaDB-v._8.0_/_10.6_-blue)
+>
+> Tested with WordPress 7.2 on PHP 7.4 through 8.6.
 
 ![Preview Screenshot](preview/screenshot.png)
 
@@ -49,6 +43,7 @@ wp-cs-theme/
 ├── css/
 │   ├── main.css               ← All styles (tokens → responsive)
 │   ├── admin-sections.css     ← Sections admin page styles
+│   ├── admin-series.css       ← Manage Series admin page styles
 │   ├── prism.css              ← Prism syntax highlighting styles
 │   ├── fonts.css              ← @font-face declarations
 │   └── fonts/                 ← Self-hosted woff2 files
@@ -61,6 +56,7 @@ wp-cs-theme/
 │   ├── prism.js               ← Prism syntax highlighting library (vendor)
 │   ├── admin-sections.js      ← Sections admin page: color picker, media uploader, tab nav
 │   ├── admin-sections-skills.js ← Sections admin page: About section skills tag widget
+│   ├── admin-series.js        ← Manage Series admin page: drag-to-reorder
 │   ├── admin-field-counters.js ← Capability/expertise title+excerpt character counters
 │   ├── admin-code-lang.js     ← Gutenberg sidebar: code block language selector
 │   └── customizer-preview.js  ← Customizer live preview bindings
@@ -76,14 +72,14 @@ wp-cs-theme/
 │   ├── blog-preview.php       ← Latest posts preview
 │   ├── certs.php              ← Certifications section
 │   └── contact.php            ← AJAX contact form
-├── inc/
+└── inc/
     ├── webmention.php         ← IndieWeb Webmention send/receive support
     ├── section-settings.php   ← Sections admin page (visibility, colors, bg images)
     ├── customizer.php         ← Customizer panels, settings, controls
     ├── series-manager.php     ← Series Manager admin page (drag-to-reorder posts in a series)
     ├── spam-protection.php    ← Settings → Spam Protection (Cloudflare Turnstile / Google reCAPTCHA)
     ├── form-guard.php         ← Anti-spam for every public form (honeypot, timestamp, rate limits, link check, comments, post passwords, password reset, no sign-ups)
-    ├── hardening.php          ← XML-RPC off, usernames kept private
+    ├── hardening.php          ← XML-RPC and application passwords off, usernames kept private
     └── fallback-nav.php       ← Hardcoded nav if no WP menu assigned
 ```
 
@@ -179,10 +175,14 @@ Footer content is configurable in **Appearance → Customize → Footer**:
 
 | Field | Default | Notes |
 | --- | --- | --- |
-| Site Tagline | `Cybersecurity & Compliance Professional` | Shown under the logo |
 | Copyright Name | Site title | Name shown in the copyright line |
 | Credit Line | *(blank)* | Optional "Built by …" line |
 | Document Links | *(blank)* | HTML links rendered above the copyright bar |
+| Footer Background | `#08111C` | Footer background color |
+| Footer Background Opacity | `1` | Opacity of that color |
+| Footer Text Color | `#8899AA` | Footer text color |
+
+The **Site Tagline** (default `Cybersecurity & Compliance Professional`), shown under the footer logo and in the hero, is under **Appearance → Customize → Site Identity**.
 
 Social/contact icons in the footer are pulled from the **Contact** section link list.
 
@@ -221,7 +221,7 @@ The provider script loads only on pages with a protected form, on first focus of
 - A request without a completed check is refused, so bots can't skip it by leaving the token out.
 - A rejected token is refused.
 - Only an unreachable provider lets a login through, so an outage can't lock you out.
-- Application-password logins aren't checked. XML-RPC is switched off entirely (see *Hardening* below), so it can't be used to get around the check.
+- XML-RPC and application passwords are switched off entirely (see *Hardening* below), so neither can be used to get around the check.
 - Sites that saved their settings before login protection existed keep it unticked until it's switched on.
 - **Test first:** after saving, open the login page in a private window and make sure you can still log in.
 - **Locked out?** Add `define( 'RT_SPAM_PROTECTION_OFF', true );` to `wp-config.php`, log in, fix the settings, then remove the line. While it's set, the settings page shows a warning that protection is switched off.
@@ -276,6 +276,7 @@ The provider script loads only on pages with a protected form, on first focus of
   - the "Lost your password?" form shows the same "Check your email" page whether or not the account exists (an email is only sent for a real one)
 
   Posts still show the author's display name. If it's set to the login username, change *Display name publicly as* under Users → Profile.
+- **Application passwords are off.** They let apps sign in through the REST API with a separate password that skips the Turnstile/reCAPTCHA login check, and the site doesn't use them. The Application Passwords section disappears from user profiles. If an app ever needs one (e.g. the WordPress mobile app), remove the `wp_is_application_passwords_available` line.
 
 ## Webmentions
 
@@ -283,6 +284,7 @@ The provider script loads only on pages with a protected form, on first focus of
 
 - **New mentions wait for approval.** They go to **Comments → Pending**, and you get the usual moderation email. Anyone can publish a page that links to yours, so mentions aren't shown automatically. Approved mentions appear under the post. Updating an existing mention keeps its status, so approved stays approved and spam stays spam.
 - **Limits:** 20 per sending address per hour, and 10 per source domain per hour.
+- **No sender photos.** Mentions show the sender's initial. Their photo isn't stored or loaded, because loading it from their site would reveal each visitor's IP address to that site.
 - **Can't be aimed at internal addresses.** Every outgoing fetch uses `rt_wm_safe_request()`: checking a source, discovering an endpoint, and sending.
   - The host name is looked up once and must be a public IPv4 address.
   - cURL is then pinned to that exact address (`CURLOPT_RESOLVE`), so a DNS server can't switch it to an internal one between the check and the connection (DNS rebinding).
@@ -295,20 +297,20 @@ The nav and footer display a text logo derived from the first letter of each of 
 
 ## Single Post Layout
 
-When a post belongs to a series and/or has two or more H2/H3 headings, `single.php` renders a two-column layout:
+When a post belongs to a series and/or has three or more H2/H3 headings, `single.php` renders a two-column layout:
 
 | Column | Content |
 | --- | --- |
 | Left (main) | Post header, featured image, post body, tags, related posts, post navigation, comments |
-| Right (sidebar, sticky on desktop) | Series Navigation (if post is in a series), Table of Contents (if ≥ 2 H2/H3 headings) |
+| Right (sidebar, sticky on desktop) | Series Navigation (if post is in a series), Table of Contents (if ≥ 3 H2/H3 headings) |
 
 On screens ≤ 900px the layout collapses to a single column: the sidebar (TOC and series nav) stacks above the post body. On single-post pages without a series or headings, no sidebar is rendered and the full-width layout is used.
 
-The **Table of Contents** is generated server-side from the post's H2 and H3 tags. H3 items are nested beneath their parent H2 with a `—` prefix. The TOC is omitted entirely if fewer than two headings are found.
+The **Table of Contents** is generated server-side from the post's H2 and H3 tags. H3 items are nested beneath their parent H2 with a `—` prefix. The TOC is omitted entirely if fewer than three headings are found. Every H2–H4 gets an `id` anchor (H4s are linkable but not listed).
 
 The **back-to-top button** (`.back-to-top`) appears at bottom-right after the user scrolls 400px and returns to the top on click. On mobile (≤ 640px) it is anchored to the visual-viewport right edge using `left: calc(100dvw - width - gap)` rather than `right`, ensuring it stays on screen even when the layout viewport is wider than the visual viewport.
 
-A floating **reading time** indicator appears at top-right on screens wider than 960px. On mobile, reading time collapses to inline text in the post header.
+A floating **reading time** indicator appears at top-right on screens 960px and wider. On mobile, reading time collapses to inline text in the post header.
 
 ## Responsive Breakpoints
 
@@ -316,10 +318,11 @@ A floating **reading time** indicator appears at top-right on screens wider than
 | --- | --- |
 | > 1024px | Full desktop layout |
 | ≤ 1024px | Expertise grid → 2 col, footer adjusts |
-| ≤ 900px | About/Contact stack to 1 col, blog sidebar hides |
-| ≤ 901px | Single post switches from two-column (body + sidebar) to stacked |
+| ≥ 960px | Floating reading-time indicator on single posts |
+| ≤ 900px | About/Contact stack to 1 col, blog sidebar hides; single post switches from two-column (body + sidebar) to stacked |
 | ≤ 768px | Hamburger nav activates |
 | ≤ 640px | All grids → 1 col; back-to-top button anchored to visual viewport |
+| ≤ 420px | Related posts, blog sidebar widgets, and the 404 search box tighten further |
 
 ## Cloudflare / Hosting Notes
 
@@ -332,6 +335,7 @@ This means:
 - Changes to the CSP in PHP have no effect on the live site
 - To enforce a stricter CSP, create a **Cloudflare Transform Rule** (Rules → Transform Rules → Modify Response Header) that overwrites the `Content-Security-Policy` header at the edge
 - The `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy` headers set by the theme *are* passed through as-is
+- The theme's own policy is still what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter
 
 ### Cloudflare IP ranges in `functions.php`
 
@@ -345,6 +349,18 @@ This means:
 Update the `$cf_cidrs` array in `functions.php` accordingly.
 
 ---
+
+## How This Theme Was Built
+
+To be completely transparent: this theme was *developed with the assistance of Claude*. If AI-generated code isn't your thing, this might not be the project for you.
+
+While I highly respect and support developers who write everything from scratch, I had a highly specific vision in mind for this theme that I couldn't find anywhere else. Additionally, I wanted a hands-on project to level up my AI-assisted workflows, something that is increasingly relevant for my professional work. While I use AI for my daily analytics and scripting on the job, I hadn't yet built a project of this scale completely from the ground up.
+
+Over the weeks, I've poured countless hours into this theme—tweaking components and constantly steering Claude to get it to do exactly what I wanted (Skynet isn't taking over just yet, trust me). Interestingly, for a tool designed to maximize efficiency, it introduced a massive amount of technical debt; I spent a day and a half solely troubleshooting and squashing bugs.
+
+Thank you for checking it out! If you decide to use it, I'd love to hear your feedback.
+
+~Russ
 
 ## Limitations
 

@@ -51,9 +51,9 @@ $gh_url   = get_post_meta( get_the_ID(), '_project_github', true );
 	$tags = get_the_tags();
 	if ( $tags ) : ?>
 		<div class="post-tags">
-			<?php foreach ( $tags as $tag ) : ?>
-				<a href="<?php echo esc_url( get_tag_link( $tag ) ); ?>" class="post-tag">
-					#<?php echo esc_html( $tag->name ); ?>
+			<?php foreach ( $tags as $rt_tag ) : ?>
+				<a href="<?php echo esc_url( get_tag_link( $rt_tag ) ); ?>" class="post-tag">
+					#<?php echo esc_html( $rt_tag->name ); ?>
 				</a>
 			<?php endforeach; ?>
 		</div>

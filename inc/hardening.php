@@ -7,6 +7,9 @@
  *   Protection), and system.multicall lets them try hundreds per request.
  *   Webmentions use the REST API (inc/webmention.php) and keep working;
  *   incoming pingbacks, which arrive over XML-RPC, stop.
+ * - Application passwords are switched off. They let apps sign in through
+ *   the REST API with a separate password that skips the Turnstile/reCAPTCHA
+ *   login check, and nothing on this site uses them.
  * - Usernames aren't published: no REST user list for visitors, no author
  *   archives or ?author= redirects, no author links in oEmbed data, no users
  *   sitemap, and neither the login page nor the lost-password form says
@@ -41,6 +44,12 @@ function rt_remove_pingback_header( $headers ) {
 	return $headers;
 }
 add_filter( 'wp_headers', 'rt_remove_pingback_header' );
+
+
+// ── APPLICATION PASSWORDS: OFF ────────────────────────────────
+// Removes the Application Passwords section from user profiles and refuses
+// sign-ins that use one. Return true here to turn them back on for an app.
+add_filter( 'wp_is_application_passwords_available', '__return_false' );
 
 
 // ── USERNAMES STAY PRIVATE ────────────────────────────────────

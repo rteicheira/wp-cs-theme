@@ -471,7 +471,9 @@ function rt_wm_upsert_mention( $post_id, $source, $target, array $parsed ) {
 		update_comment_meta( $cid, 'webmention_source', $source );
 		update_comment_meta( $cid, 'webmention_target', $target );
 		update_comment_meta( $cid, 'webmention_type',   $parsed['type'] );
-		update_comment_meta( $cid, 'webmention_avatar', esc_url_raw( $parsed['author_avatar'] ) );
+		// The sender's photo isn't kept or shown (comments.php shows initials):
+		// loading it from their site would reveal visitors' IP addresses to it.
+		delete_comment_meta( $cid, 'webmention_avatar' );
 		update_comment_meta( $cid, 'webmention_title',  sanitize_text_field( $parsed['title'] ) );
 	}
 }

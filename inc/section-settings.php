@@ -393,7 +393,7 @@ function rt_render_eyebrow_heading_fields( $key, array $meta, $v, array $ctx ) {
 	<tr>
 		<th style="width:160px;">
 			<label for="<?php echo esc_attr( $key ); ?>_eyebrow">
-				<?php _e( 'Eyebrow', 'russteicheira' ); ?>
+				<?php esc_html_e( 'Eyebrow', 'russteicheira' ); ?>
 			</label>
 		</th>
 		<td>
@@ -414,13 +414,13 @@ function rt_render_eyebrow_heading_fields( $key, array $meta, $v, array $ctx ) {
 					<div class="rt-color-picker-mount"></div>
 				</div>
 			</div>
-			<p class="description"><?php _e( 'Small label shown above the heading.', 'russteicheira' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Small label shown above the heading.', 'russteicheira' ); ?></p>
 		</td>
 	</tr>
 	<tr>
 		<th>
 			<label for="<?php echo esc_attr( $key ); ?>_heading">
-				<?php _e( 'Heading', 'russteicheira' ); ?>
+				<?php esc_html_e( 'Heading', 'russteicheira' ); ?>
 			</label>
 		</th>
 		<td>
@@ -473,9 +473,9 @@ function rt_sections_page() {
 	);
 	?>
 	<div class="wrap">
-		<h1><?php _e( 'Homepage Sections', 'russteicheira' ); ?></h1>
+		<h1><?php esc_html_e( 'Homepage Sections', 'russteicheira' ); ?></h1>
 		<p class="description" style="margin-bottom:24px;">
-			<?php _e( 'Edit section header text, colors, and background images. Individual cards (Capabilities, Expertise items) are managed through their own post-type screens.', 'russteicheira' ); ?>
+			<?php esc_html_e( 'Edit section header text, colors, and background images. Individual cards (Capabilities, Expertise items) are managed through their own post-type screens.', 'russteicheira' ); ?>
 		</p>
 
 		<?php settings_errors( 'rt_sections_group' ); ?>
@@ -498,11 +498,11 @@ function rt_sections_page() {
 								name="rt_sections[<?php echo esc_attr( $key ); ?>][enabled]"
 								value="1"
 								<?php checked( $enabled ); ?> />
-							<?php _e( 'Enabled', 'russteicheira' ); ?>
+							<?php esc_html_e( 'Enabled', 'russteicheira' ); ?>
 						</label>
 					<?php else : ?>
 						<span style="color:#646970;font-size:0.825rem;font-style:italic;">
-							<?php _e( 'Always visible', 'russteicheira' ); ?>
+							<?php esc_html_e( 'Always visible', 'russteicheira' ); ?>
 						</span>
 					<?php endif; ?>
 				</div>
@@ -513,7 +513,7 @@ function rt_sections_page() {
 					<?php if ( 'about' === $key ) : ?>
 					<tr>
 		<th>
-			<label><?php _e( 'Body', 'russteicheira' ); ?></label>
+			<label><?php esc_html_e( 'Body', 'russteicheira' ); ?></label>
 		</th>
 		<td>
 			<?php
@@ -529,7 +529,7 @@ function rt_sections_page() {
 	</tr>
 	<tr>
 		<th style="padding-top:14px;">
-			<label><?php _e( 'Skills', 'russteicheira' ); ?></label>
+			<label><?php esc_html_e( 'Skills', 'russteicheira' ); ?></label>
 		</th>
 		<td>
 			<?php
@@ -567,13 +567,13 @@ function rt_sections_page() {
 								<div id="rt-skills-hidden"></div>
 							</div>
 							<p class="description" style="max-width:600px;">
-								<?php _e( 'Select existing skills or type a new one and press Enter to create it. Backspace removes the last tag.', 'russteicheira' ); ?>
+								<?php esc_html_e( 'Select existing skills or type a new one and press Enter to create it. Backspace removes the last tag.', 'russteicheira' ); ?>
 							</p>
 						</td>
 					</tr>
 					<tr>
 						<th>
-							<label><?php _e( 'Portrait Photo', 'russteicheira' ); ?></label>
+							<label><?php esc_html_e( 'Portrait Photo', 'russteicheira' ); ?></label>
 						</th>
 						<td>
 							<?php
@@ -592,28 +592,28 @@ function rt_sections_page() {
 									</button>
 									<button type="button" class="button rt-bg-remove"
 										style="<?php echo $portrait_url ? '' : 'display:none;'; ?>">
-										<?php _e( 'Remove', 'russteicheira' ); ?>
+										<?php esc_html_e( 'Remove', 'russteicheira' ); ?>
 									</button>
 								</p>
 							</div>
-							<p class="description"><?php _e( 'Square or portrait crop works best. Displays as a circular photo above the heading.', 'russteicheira' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Square or portrait crop works best. Displays as a circular photo above the heading.', 'russteicheira' ); ?></p>
 						</td>
 					</tr>
 
 					<?php elseif ( 'contact' === $key ) : ?>
 					<tr>
 						<th>
-							<label for="contact_sub"><?php _e( 'Subtext', 'russteicheira' ); ?></label>
+							<label for="contact_sub"><?php esc_html_e( 'Subtext', 'russteicheira' ); ?></label>
 						</th>
 						<td>
 							<textarea id="contact_sub" name="rt_sections[contact][sub]"
 								class="large-text" rows="3"><?php echo esc_textarea( $v( 'contact', 'sub' ) ); ?></textarea>
-							<p class="description"><?php _e( 'Paragraph shown beneath the heading.', 'russteicheira' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Paragraph shown beneath the heading.', 'russteicheira' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th style="padding-top:14px;">
-							<label><?php _e( 'Links', 'russteicheira' ); ?></label>
+							<label><?php esc_html_e( 'Links', 'russteicheira' ); ?></label>
 						</th>
 						<td>
 							<?php
@@ -623,10 +623,10 @@ function rt_sections_page() {
 							<table style="border-collapse:collapse;width:100%;max-width:680px;">
 								<thead>
 									<tr>
-										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;width:52px;"><?php _e( 'Icon', 'russteicheira' ); ?></th>
-										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;width:120px;"><?php _e( 'Label', 'russteicheira' ); ?></th>
-										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;"><?php _e( 'URL', 'russteicheira' ); ?></th>
-										<th style="text-align:left;padding:0 0 6px 0;font-size:12px;font-weight:600;color:#646970;width:150px;"><?php _e( 'Display Text', 'russteicheira' ); ?></th>
+										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;width:52px;"><?php esc_html_e( 'Icon', 'russteicheira' ); ?></th>
+										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;width:120px;"><?php esc_html_e( 'Label', 'russteicheira' ); ?></th>
+										<th style="text-align:left;padding:0 10px 6px 0;font-size:12px;font-weight:600;color:#646970;"><?php esc_html_e( 'URL', 'russteicheira' ); ?></th>
+										<th style="text-align:left;padding:0 0 6px 0;font-size:12px;font-weight:600;color:#646970;width:150px;"><?php esc_html_e( 'Display Text', 'russteicheira' ); ?></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -671,7 +671,7 @@ function rt_sections_page() {
 								</tbody>
 							</table>
 							<p class="description" style="margin-top:8px;max-width:680px;">
-								<?php _e( 'Rows with a URL appear in the contact section. Use emoji for icons (e.g. ✉️ 💼 🐙). For email, use <code>mailto:you@example.com</code> as the URL. Display text falls back to the URL if left blank.', 'russteicheira' ); ?>
+								<?php echo wp_kses( __( 'Rows with a URL appear in the contact section. Use emoji for icons (e.g. ✉️ 💼 🐙). For email, use <code>mailto:you@example.com</code> as the URL. Display text falls back to the URL if left blank.', 'russteicheira' ), array( 'code' => array() ) ); ?>
 							</p>
 						</td>
 					</tr>
@@ -680,7 +680,7 @@ function rt_sections_page() {
 					<tr>
 						<th>
 							<label for="blog_sub">
-								<?php _e( 'Sub-description', 'russteicheira' ); ?>
+								<?php esc_html_e( 'Sub-description', 'russteicheira' ); ?>
 							</label>
 						</th>
 						<td>
@@ -689,12 +689,12 @@ function rt_sections_page() {
 								name="rt_sections[blog][sub]"
 								value="<?php echo esc_attr( $v( 'blog', 'sub' ) ); ?>"
 								class="large-text" />
-							<p class="description"><?php _e( 'One-sentence description shown below the heading.', 'russteicheira' ); ?></p>
+							<p class="description"><?php esc_html_e( 'One-sentence description shown below the heading.', 'russteicheira' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th style="padding-top:14px;">
-							<?php _e( 'Card Meta', 'russteicheira' ); ?>
+							<?php esc_html_e( 'Card Meta', 'russteicheira' ); ?>
 						</th>
 						<td style="padding-top:14px;">
 							<?php
@@ -716,7 +716,7 @@ function rt_sections_page() {
 									<?php echo esc_html( $blabel ); ?>
 								</label>
 							<?php endforeach; ?>
-							<p class="description"><?php _e( 'Choose which meta elements appear on blog preview cards and skill archive cards.', 'russteicheira' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Choose which meta elements appear on blog preview cards and skill archive cards.', 'russteicheira' ); ?></p>
 						</td>
 					</tr>
 
@@ -724,7 +724,7 @@ function rt_sections_page() {
 					<tr>
 						<th>
 							<label for="<?php echo esc_attr( $key ); ?>_sub">
-								<?php _e( 'Sub-description', 'russteicheira' ); ?>
+								<?php esc_html_e( 'Sub-description', 'russteicheira' ); ?>
 							</label>
 						</th>
 						<td>
@@ -733,7 +733,7 @@ function rt_sections_page() {
 								name="rt_sections[<?php echo esc_attr( $key ); ?>][sub]"
 								value="<?php echo esc_attr( $v( $key, 'sub' ) ); ?>"
 								class="large-text" />
-							<p class="description"><?php _e( 'One-sentence description shown below the heading.', 'russteicheira' ); ?></p>
+							<p class="description"><?php esc_html_e( 'One-sentence description shown below the heading.', 'russteicheira' ); ?></p>
 						</td>
 					</tr>
 					<?php endif; ?>
@@ -744,11 +744,11 @@ function rt_sections_page() {
 					<nav class="nav-tab-wrapper rt-tab-nav" style="padding:12px 0 0;margin-bottom:0;">
 						<a href="#" class="nav-tab nav-tab-active"
 							data-tab="rt-tab-section-<?php echo esc_attr( $key ); ?>">
-							<?php _e( 'Section Colors', 'russteicheira' ); ?>
+							<?php esc_html_e( 'Section Colors', 'russteicheira' ); ?>
 						</a>
 						<a href="#" class="nav-tab"
 							data-tab="rt-tab-cards-<?php echo esc_attr( $key ); ?>">
-							<?php _e( 'Card Colors', 'russteicheira' ); ?>
+							<?php esc_html_e( 'Card Colors', 'russteicheira' ); ?>
 						</a>
 					</nav>
 
@@ -756,7 +756,7 @@ function rt_sections_page() {
 						<table class="form-table" style="margin-top:0;">
 							<tr>
 								<th style="width:160px; padding-top:12px;">
-									<?php _e( 'Background Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Background Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -768,12 +768,12 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['bg_color'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Overrides the section\'s default background. Leave blank to use the theme default.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Overrides the section\'s default background. Leave blank to use the theme default.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Body Text Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Body Text Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -785,11 +785,11 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['body_col'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Color for body/description text within this section. Leave blank to use the theme default.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Color for body/description text within this section. Leave blank to use the theme default.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<tr>
-								<th style="padding-top:12px;"><?php _e( 'Background Image', 'russteicheira' ); ?></th>
+								<th style="padding-top:12px;"><?php esc_html_e( 'Background Image', 'russteicheira' ); ?></th>
 								<td>
 									<div class="rt-bg-image">
 										<div class="rt-bg-preview" style="<?php echo $ctx['img_thumb'] ? '' : 'display:none;'; ?>margin-bottom:8px;">
@@ -803,32 +803,32 @@ function rt_sections_page() {
 											<?php echo $ctx['img_id'] ? esc_html__( 'Change Image', 'russteicheira' ) : esc_html__( 'Upload / Select Image', 'russteicheira' ); ?>
 										</button>
 										<button type="button" class="button rt-bg-remove" style="<?php echo $ctx['img_id'] ? '' : 'display:none;'; ?>margin-left:6px;">
-											<?php _e( 'Remove', 'russteicheira' ); ?>
+											<?php esc_html_e( 'Remove', 'russteicheira' ); ?>
 										</button>
 									</div>
 									<p class="description" style="margin-top:6px;">
-										<?php _e( 'Optional. Gradient overlays and grid patterns remain on top of the image.', 'russteicheira' ); ?>
+										<?php esc_html_e( 'Optional. Gradient overlays and grid patterns remain on top of the image.', 'russteicheira' ); ?>
 									</p>
 								</td>
 							</tr>
 							<tr class="rt-bg-fixed-row" <?php echo $ctx['img_id'] ? '' : 'style="display:none;"'; ?>>
-								<th><?php _e( 'Image Behavior', 'russteicheira' ); ?></th>
+								<th><?php esc_html_e( 'Image Behavior', 'russteicheira' ); ?></th>
 								<td>
 									<label style="margin-right:1.5rem;">
 										<input type="radio"
 											name="rt_sections[<?php echo esc_attr( $key ); ?>][bg_fixed]"
 											value="0"
 											<?php checked( '1' !== $ctx['bg_fixed'] ); ?> />
-										<?php _e( 'Scroll with page', 'russteicheira' ); ?>
+										<?php esc_html_e( 'Scroll with page', 'russteicheira' ); ?>
 									</label>
 									<label>
 										<input type="radio"
 											name="rt_sections[<?php echo esc_attr( $key ); ?>][bg_fixed]"
 											value="1"
 											<?php checked( $ctx['bg_fixed'], '1' ); ?> />
-										<?php _e( 'Fixed (parallax)', 'russteicheira' ); ?>
+										<?php esc_html_e( 'Fixed (parallax)', 'russteicheira' ); ?>
 									</label>
-									<p class="description"><?php _e( 'Fixed: the image stays in place as the page scrolls through the section. Not supported on iOS Safari.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Fixed: the image stays in place as the page scrolls through the section. Not supported on iOS Safari.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 						</table>
@@ -838,7 +838,7 @@ function rt_sections_page() {
 						<table class="form-table" style="margin-top:0;">
 							<tr>
 								<th style="width:160px; padding-top:12px;">
-									<?php _e( 'Card / Object Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Card / Object Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -855,7 +855,7 @@ function rt_sections_page() {
 							</tr>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Card Title Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Card Title Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -867,12 +867,12 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['card_title_col'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Color for the primary heading/title text inside cards.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Color for the primary heading/title text inside cards.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Card Body Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Card Body Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -884,13 +884,13 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['card_body_col'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Color for the description/body text inside cards.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Color for the description/body text inside cards.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<?php if ( in_array( $key, array( 'certs', 'expertise', 'portfolio' ) ) ) : ?>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Card Tag Background', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Card Tag Background', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -902,12 +902,12 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['card_tag_bg_col'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Background fill for skill tag badges on cards.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Background fill for skill tag badges on cards.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Card Tag Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Card Tag Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -919,7 +919,7 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $ctx['card_tag_col'] ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Text and border color for skill tag badges on cards.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Text and border color for skill tag badges on cards.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<?php endif; ?>
@@ -929,7 +929,7 @@ function rt_sections_page() {
 							?>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Skill Tag Background', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Skill Tag Background', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -941,12 +941,12 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $badge_bg_val ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Background fill for the skill/badge tags.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Background fill for the skill/badge tags.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<tr>
 								<th style="padding-top:12px;">
-									<?php _e( 'Skill Tag Color', 'russteicheira' ); ?>
+									<?php esc_html_e( 'Skill Tag Color', 'russteicheira' ); ?>
 								</th>
 								<td>
 									<div class="rt-color-field"
@@ -958,7 +958,7 @@ function rt_sections_page() {
 											value="<?php echo esc_attr( $badge_color_val ); ?>" />
 										<div class="rt-color-picker-mount"></div>
 									</div>
-									<p class="description"><?php _e( 'Text and border color for the skill/badge tags.', 'russteicheira' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Text and border color for the skill/badge tags.', 'russteicheira' ); ?></p>
 								</td>
 							</tr>
 							<?php endif; ?>
@@ -971,7 +971,7 @@ function rt_sections_page() {
 			<p class="submit" style="display:flex;align-items:center;justify-content:space-between;">
 				<button type="button" id="rt-reset-colors" class="button"
 					style="color:#fff;border-color:#dc3232;background:#dc3232;box-shadow:0 0 0 1px #dc3232;">
-					<?php _e( 'Reset All Section Colors', 'russteicheira' ); ?>
+					<?php esc_html_e( 'Reset All Section Colors', 'russteicheira' ); ?>
 				</button>
 				<input type="submit" name="submit" id="submit" class="button button-primary"
 					value="<?php esc_attr_e( 'Save Section Settings', 'russteicheira' ); ?>" />

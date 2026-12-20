@@ -35,16 +35,13 @@ $_reg_count  = get_comments( array(
 				<span class="webmentions__type-label" aria-hidden="true"><?php echo $icon; ?></span>
 				<span class="screen-reader-text"><?php echo esc_html( count( $_webm[ $type ] ) === 1 ? $label_one : $label_many ) . ':'; ?></span>
 				<?php foreach ( $_webm[ $type ] as $wm ) :
-					$avatar = get_comment_meta( $wm->comment_ID, 'webmention_avatar', true );
+					// Initials, not the sender's photo: a remote image would hand every
+					// visitor's IP address to whatever site the sender chose.
 					$name   = $wm->comment_author ?: __( 'Someone', 'russteicheira' );
 					$url    = $wm->comment_author_url ?: get_comment_meta( $wm->comment_ID, 'webmention_source', true );
 				?>
 					<a class="webmentions__face" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $name ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php if ( $avatar ) : ?>
-							<img src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $name ); ?>" width="36" height="36" loading="lazy">
-						<?php else : ?>
-							<span class="webmentions__face-initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
-						<?php endif; ?>
+						<span class="webmentions__face-initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -61,7 +58,6 @@ $_reg_count  = get_comments( array(
 				?></h3>
 				<?php foreach ( $_threads as $wm ) :
 					$source  = get_comment_meta( $wm->comment_ID, 'webmention_source', true );
-					$avatar  = get_comment_meta( $wm->comment_ID, 'webmention_avatar', true );
 					$title   = get_comment_meta( $wm->comment_ID, 'webmention_title', true );
 					$type    = get_comment_meta( $wm->comment_ID, 'webmention_type', true );
 					$name    = $wm->comment_author ?: __( 'Someone', 'russteicheira' );
@@ -70,11 +66,7 @@ $_reg_count  = get_comments( array(
 				?>
 				<article class="webmention-item" id="webmention-<?php echo absint( $wm->comment_ID ); ?>">
 					<div class="webmention-item__meta">
-						<?php if ( $avatar ) : ?>
-							<img class="webmention-item__avatar" src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $name ); ?>" width="36" height="36" loading="lazy">
-						<?php else : ?>
-							<span class="webmention-item__initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
-						<?php endif; ?>
+						<span class="webmention-item__initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
 						<div class="webmention-item__byline">
 							<a class="webmention-item__author" href="<?php echo esc_url( $wm->comment_author_url ?: $source ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $name ); ?></a>
 							<span class="webmention-item__type" aria-hidden="true"><?php echo $type_icon; ?></span>
