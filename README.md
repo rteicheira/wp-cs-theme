@@ -272,7 +272,7 @@ The provider script loads only on pages with a protected form, on first focus of
 - **Active, not just installed:** an installed but deactivated Wordfence protects nothing.
 - **To keep the theme's checks anyway:** add `add_filter( 'site_guard_defer_to_wordfence', '__return_false' );`.
 
-**CSP:** the theme's own header adds the active provider's origins automatically (front-end pages only; `wp-login.php` doesn't get the theme's header), but the live header is set by the host (see below). Add them there or in the Cloudflare Transform Rule too, and make sure the rule also covers `/wp-login.php` if login protection is on:
+**CSP:** the theme's own header adds the active provider's origins automatically (front-end pages only; `wp-login.php` doesn't get the theme's header), but the live header is set at Cloudflare (see below). Add them there too, and make sure the rule also covers `/wp-login.php` if login protection is on:
 
 - Turnstile: `script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com`
 - reCAPTCHA: `script-src https://www.google.com https://www.gstatic.com; frame-src https://www.google.com https://recaptcha.google.com`
@@ -365,17 +365,36 @@ The plain gold and gray are too pale for small text on a light background, so th
 
 ## Cloudflare / Hosting Notes
 
-### CSP is managed by the host, not the theme
+### The live CSP is set at Cloudflare, not by the theme
 
-`rt_content_security_policy()` in `functions.php` supplies a `Content-Security-Policy` header (Site Guard sends it), but on this particular hosting setup (Nexcess / NewFold Digital platform) the platform completely replaces that header before the response reaches the client. The live CSP is controlled by the platform and includes additional directives for Termly (cookie consent) and Cloudflare Insights.
+`rt_content_security_policy()` in `functions.php` supplies a `Content-Security-Policy` header (Site Guard sends it). On the live site, a Cloudflare **Transform Rule** ("Security headers for HTML pages", added 2026-12-23) replaces it on every HTML page. It takes over from an older **Snippet** (`set_security_headers_template`), which can no longer be edited on the Free plan.
 
-This means:
+**How the rule is set up** (Rules → Transform Rules → Modify Response Header → Create rule):
 
-- Changes to the CSP in PHP have no effect on the live site
-- To enforce a stricter CSP, create a **Cloudflare Transform Rule** (Rules → Transform Rules → Modify Response Header) that overwrites the `Content-Security-Policy` header at the edge
-- The `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy` headers set by the theme *are* passed through as-is
-- The theme's own policy is still what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter
-- The theme's policy also has `object-src 'none'; base-uri 'self'; form-action 'self'`. The live site doesn't until the same three are added at the edge. `object-src 'none'` turns off the inline PDF preview in WordPress's File block, and `form-action 'self'` blocks forms that post to another site
+1. Use a custom filter expression: `http.response.content_type.media_type eq "text/html"`
+2. Add five headers, each with **Set static**. Not **Add static**: that keeps the old header and sends a second one, and browsers enforce both policies:
+
+   | Header | Value |
+   |---|---|
+   | `X-Frame-Options` | `SAMEORIGIN` |
+   | `X-Content-Type-Options` | `nosniff` |
+   | `Referrer-Policy` | `strict-origin-when-cross-origin` |
+   | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` (WP-Optimize's saved pages lose the theme's copy) |
+   | `Content-Security-Policy` | the policy below, on one line |
+
+   ```
+   default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.termly.io https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com https://s.w.org https://ps.w.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://app.termly.io https://us.consent.api.termly.io https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://challenges.cloudflare.com blob:; frame-ancestors 'self' https://russteicheira.net; object-src 'none'; base-uri 'self'; form-action 'self'
+   ```
+3. Deploy the rule, then check that the live header ends with `form-action 'self'`, and that the cookie banner, login page, and contact form work.
+4. If the old snippet is still on, turn it off only after that, and check the same things again.
+
+**Don't turn off the rule without a replacement.** The web server adds a policy of its own, so pages would send that one and the theme's. Browsers enforce both, and the theme's doesn't allow Termly (the cookie banner), Google, or Cloudflare Insights.
+
+Also good to know:
+
+- Changes to the CSP in PHP have no effect on live HTML pages. Change the Cloudflare rule instead.
+- The theme's own policy is what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter.
+- `object-src 'none'` turns off the inline PDF preview in WordPress's File block, and `form-action 'self'` blocks forms that post to another site.
 
 ### Cloudflare IP ranges
 
