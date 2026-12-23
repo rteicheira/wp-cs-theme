@@ -27,6 +27,8 @@ wp-cs-theme/
 ├── style.css                  ← Required WP theme header
 ├── screenshot.png             ← WP admin theme thumbnail (1200×900)
 ├── functions.php              ← Setup, enqueue, CPTs, taxonomies, AJAX, helpers
+├── package.json               ← Lists Prism so GitHub can track it (nothing to install or build)
+├── package-lock.json          ← Exact Prism version, for the same purpose
 ├── theme.json                 ← Block editor color/font palette
 ├── front-page.php             ← Homepage (all sections)
 ├── index.php                  ← Blog archive / fallback archive
@@ -333,6 +335,17 @@ The **back-to-top button** (`.back-to-top`) appears at bottom-right after the us
 A floating **reading time** indicator appears at top-right on screens 960px and wider. On mobile, reading time collapses to inline text in the post header.
 
 **Password-protected posts** show no Table of Contents, reading time, or featured image until the password is entered, on the post itself or in lists. Protected projects also hide their Live Site and GitHub links.
+
+## Updating Prism
+
+Code highlighting uses [Prism](https://github.com/PrismJS/prism) 1.30.0. The theme serves its own copy: `js/prism.js` and `css/prism.css`. `package.json` only tells GitHub which version that is, so Dependabot (`.github/dependabot.yml`) can check for new versions each month.
+
+**A Dependabot pull request changes only the version number, not the files visitors get.** Before merging one:
+
+1. Open the address on line 2 of `js/prism.js`. It selects the same theme, languages, and plugins.
+2. Download the new JS and CSS, and replace `js/prism.js` and `css/prism.css`.
+3. Check that the version on line 1 of `js/prism.js` matches `package.json`, and look at a post with a code block.
+4. Commit the files to the same pull request.
 
 ## Text Colors
 

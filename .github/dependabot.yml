@@ -1,0 +1,9 @@
+# Watches Prism (https://github.com/PrismJS/prism), listed in package.json.
+# A pull request here only changes the version number: js/prism.js and
+# css/prism.css must be rebuilt by hand. See "Updating Prism" in README.md.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
