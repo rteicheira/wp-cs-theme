@@ -7,7 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // ── CONSTANTS ────────────────────────────────────────────────
-define( 'RT_VERSION', '1.0.0' );
+define( 'RT_VERSION', wp_get_theme( get_template() )->get( 'Version' ) ); // From style.css, so the two can't drift.
 define( 'RT_DIR',     get_template_directory() );
 define( 'RT_URI',     get_template_directory_uri() );
 
