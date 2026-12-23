@@ -1,8 +1,11 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <?php while ( have_posts() ) : the_post(); ?>
 
-<article id="page-<?php the_ID(); ?>" class="single-post" <?php post_class(); ?>>
+<article id="page-<?php the_ID(); ?>" <?php post_class( 'single-post' ); ?>>
 
 	<header class="single-post__header">
 		<h1 class="single-post__title"><?php echo esc_html( get_the_title() ); ?></h1>

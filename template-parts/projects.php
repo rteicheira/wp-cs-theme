@@ -4,7 +4,10 @@
  *
  * Section header — managed via WP Admin → Sections → Projects.
  */
-$projects_header = rt_get_section_header( 'portfolio-content', array(
+
+defined( 'ABSPATH' ) || exit;
+
+$projects_header = rt_get_section_header( 'portfolio', array(
 	'eyebrow' => '// portfolio',
 	'heading' => 'Projects & Work',
 	'sub'     => 'Things I\'ve built, automated, or shipped.',
@@ -52,6 +55,7 @@ $projects_header = rt_get_section_header( 'portfolio-content', array(
 					<?php
 					$live_url = get_post_meta( get_the_ID(), '_project_url',    true );
 					$gh_url   = get_post_meta( get_the_ID(), '_project_github', true );
+					if ( post_password_required() ) $live_url = $gh_url = ''; // Hidden until the password is entered.
 					$skills   = get_the_terms( get_the_ID(), 'skill' );
 					?>
 					<article class="project-card">

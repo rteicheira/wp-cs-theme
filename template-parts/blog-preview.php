@@ -4,7 +4,10 @@
  *
  * Section header — managed via WP Admin → Sections → Blog.
  */
-$blog_header = rt_get_section_header( 'blog-content', array(
+
+defined( 'ABSPATH' ) || exit;
+
+$blog_header = rt_get_section_header( 'blog', array(
 	'eyebrow' => '// writing',
 	'heading' => 'From the Blog',
 	'sub'     => 'Thoughts on security, compliance, and automation.',

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <section class="hero" id="hero" aria-label="<?php esc_attr_e( 'Introduction', 'russteicheira' ); ?>">
 
 	<div class="hero__bg-grid" aria-hidden="true"></div>

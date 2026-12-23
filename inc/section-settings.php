@@ -341,16 +341,17 @@ function rt_sections_color_context( $key, array $opts ) {
 	$c_navy     = sanitize_hex_color( get_theme_mod( 'color_navy',     '#0D1B2A' ) );
 	$c_navy_mid = sanitize_hex_color( get_theme_mod( 'color_navy_mid', '#122336' ) );
 	$c_teal     = sanitize_hex_color( get_theme_mod( 'color_teal',     '#1A7A6E' ) );
+	$c_teal_lt  = sanitize_hex_color( get_theme_mod( 'color_teal_lt',  '#22A090' ) );
 	$c_gold     = sanitize_hex_color( get_theme_mod( 'color_gold',     '#C9A84C' ) );
 	$c_offwhite = sanitize_hex_color( get_theme_mod( 'color_offwhite', '#F0F4F8' ) );
 
 	$section_color_defaults = array(
 		'about'     => array( 'bg' => '#FFFFFF', 'accent' => $c_navy,     'eyebrow' => $c_teal,     'heading' => $c_navy,     'body' => '#4A5A6A', 'card_title' => '#FFFFFF', 'card_body' => '#8899AA' ),
 		'certs'     => array( 'bg' => $c_offwhite, 'accent' => '#FFFFFF',   'eyebrow' => $c_teal,     'heading' => $c_navy,     'body' => '#5A6A7A', 'card_title' => $c_navy,   'card_body' => '#4A5A6A', 'card_tag' => $c_teal,  'card_tag_bg' => rt_hex_to_rgba( $c_teal, '0.07' ) ),
-		'expertise' => array( 'bg' => $c_navy,   'accent' => $c_navy_mid, 'eyebrow' => $c_teal,     'heading' => '#FFFFFF',   'body' => '#99AABB', 'card_title' => '#FFFFFF', 'card_body' => '#7A8EA0', 'card_tag' => $c_gold,  'card_tag_bg' => rt_hex_to_rgba( $c_gold, '0.1' ) ),
+		'expertise' => array( 'bg' => $c_navy,   'accent' => $c_navy_mid, 'eyebrow' => $c_teal_lt,  'heading' => '#FFFFFF',   'body' => '#99AABB', 'card_title' => '#FFFFFF', 'card_body' => '#7A8EA0', 'card_tag' => $c_gold,  'card_tag_bg' => rt_hex_to_rgba( $c_gold, '0.1' ) ),
 		'portfolio' => array( 'bg' => $c_offwhite, 'accent' => '#FFFFFF', 'eyebrow' => $c_teal,     'heading' => $c_navy,     'body' => '#5A6A7A', 'card_title' => $c_navy,   'card_body' => '#4A5A6A', 'card_tag' => $c_teal,  'card_tag_bg' => rt_hex_to_rgba( $c_teal, '0.07' ) ),
 		'blog'      => array( 'bg' => '#FFFFFF', 'accent' => $c_navy,     'eyebrow' => $c_teal,     'heading' => $c_navy,     'body' => '#5A6A7A', 'card_title' => $c_navy,   'card_body' => '#6A7A8A' ),
-		'contact'   => array( 'bg' => $c_navy,   'accent' => $c_teal,     'eyebrow' => $c_teal,     'heading' => '#FFFFFF',   'body' => '#99AABB', 'card_title' => '#FFFFFF', 'card_body' => '#8899AA' ),
+		'contact'   => array( 'bg' => $c_navy,   'accent' => $c_teal,     'eyebrow' => $c_teal_lt,  'heading' => '#FFFFFF',   'body' => '#99AABB', 'card_title' => '#FFFFFF', 'card_body' => '#8899AA' ),
 	);
 
 	$def = isset( $section_color_defaults[ $key ] ) ? $section_color_defaults[ $key ] : array();

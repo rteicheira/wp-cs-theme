@@ -46,7 +46,7 @@ function rt_series_manager_enqueue( $hook ) {
 	wp_localize_script( 'rt-admin-series', 'rtSeriesL10n', array(
 		'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 		'nonce'     => wp_create_nonce( 'rt_series_order' ),
-		'saving'    => __( 'Saving\xe2\x80\xa6',              'russteicheira' ),
+		'saving'    => __( 'Saving…',                         'russteicheira' ),
 		'saved'     => __( 'Order saved.',                    'russteicheira' ),
 		'saveError' => __( 'Save failed. Please try again.',  'russteicheira' ),
 		'saveOrder' => __( 'Save Order',                      'russteicheira' ),

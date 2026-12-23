@@ -51,7 +51,7 @@ wp-cs-theme/
 │       ├── jetbrains-mono-v24-latin.woff2
 │       └── space-grotesk-v22-latin.woff2
 ├── js/
-│   ├── main.js                ← Nav, search overlay, typewriter, smooth scroll, contact AJAX
+│   ├── main.js                ← Nav, search overlay, typewriter, contact AJAX
 │   ├── prism.js               ← Prism syntax highlighting library (vendor)
 │   ├── admin-sections.js      ← Sections admin page: color picker, media uploader, tab nav
 │   ├── admin-sections-skills.js ← Sections admin page: About section skills tag widget
@@ -122,6 +122,10 @@ Displayed in the Certifications section. Admin-only — no public archive or sin
 - **Credential URL** — links the cert card to a verification page
 - **Order** — controls display order via page-attributes
 
+### Example content
+
+Until you publish your own, the Certifications, Expertise, and Capabilities sections and the About skills show examples, with a note saying so. **Only editors and administrators see them.** Visitors don't see the section at all, so made-up credentials never appear as real ones.
+
 ## Taxonomies
 
 ### Series
@@ -183,6 +187,7 @@ Social/contact icons in the footer are pulled from the **Contact** section link 
 
 Submits via WordPress AJAX to `wp_mail()`. No plugin required.
 Destination email = WP admin email (`Settings → General → Administration Email Address`).
+A missing or invalid field gets a message under it, and the cursor moves to the first one.
 
 **Spam checks** come from Site Guard (`inc/site-guard/form-guard.php`):
 - **Honeypot:** a hidden field only bots fill in. The bot is told the message was sent.
@@ -280,6 +285,7 @@ Site Guard's `hardening.php`:
   - the REST user list (`/wp-json/wp/v2/users`) is only available when logged in
   - `?author=1` and `/author/…` pages return 404
   - oEmbed data has no author
+  - your comments don't have your username in their CSS class
   - there's no users sitemap
   - the login page says "username, email address, or password is incorrect" without saying which
   - the "Lost your password?" form shows the same "Check your email" page whether or not the account exists (an email is only sent for a real one)
@@ -291,11 +297,15 @@ Site Guard's `hardening.php`:
 
 `inc/webmention.php` receives webmentions at `/wp-json/webmention/1.0/endpoint` and sends them for links in your posts.
 
-- **New mentions wait for approval.** They go to **Comments → Pending**, and you get the usual moderation email. Anyone can publish a page that links to yours, so mentions aren't shown automatically. Approved mentions appear under the post. Updating an existing mention keeps its status, so approved stays approved and spam stays spam.
-- **Limits:** 20 per sending address per hour, and 10 per source domain per hour.
+- **New mentions wait for approval.** They go to **Comments → Pending**, and you get the usual moderation email. Anyone can publish a page that links to yours, so mentions aren't shown automatically. Approved mentions appear under the post.
+- **Changed mentions wait again.** If an approved mention's name, link, text, title, or type changes, it goes back to Pending and you get another email. Unchanged ones stay approved. Spam, and mentions you put in the trash yourself, stay there.
+- **Removed only on proof.** A mention goes to the trash when its source page answers 404 or 410, or loads without the link. Timeouts and server errors change nothing. If the link comes back, so does the mention, as Pending.
+- **Comments must be open** on the post. With comments closed, no new mentions are accepted or advertised.
+- **Limits:** 20 per sending address (for IPv6, per /64 network) and 200 in total, each clock hour. Change them with `RT_WM_SENDER_LIMIT` and `RT_WM_TOTAL_LIMIT` in `inc/webmention.php`.
+- **Sending:** once when a post or page is first published, then only when its content changes. A site whose link you remove is told too, so it can drop the mention. Password-protected posts don't send.
 - **No sender photos.** Mentions show the sender's initial. Their photo isn't stored or loaded, because loading it from their site would reveal each visitor's IP address to that site.
 - **Can't be aimed at internal addresses.** Every outgoing fetch uses `rt_wm_safe_request()`: checking a source, discovering an endpoint, and sending.
-  - The host name is looked up once and must be a public IPv4 address.
+  - The host name is looked up once and must be a public IPv4 address. Only ports 80, 443, and 8080 are allowed.
   - cURL is then pinned to that exact address (`CURLOPT_RESOLVE`), so a DNS server can't switch it to an internal one between the check and the connection (DNS rebinding).
   - Redirects are followed by hand and re-checked at every hop.
   - If the connection can't be pinned, the request is refused.
@@ -321,6 +331,12 @@ The **back-to-top button** (`.back-to-top`) appears at bottom-right after the us
 
 A floating **reading time** indicator appears at top-right on screens 960px and wider. On mobile, reading time collapses to inline text in the post header.
 
+**Password-protected posts** show no Table of Contents, reading time, or featured image until the password is entered, on the post itself or in lists. Protected projects also hide their Live Site and GitHub links.
+
+## Text Colors
+
+The plain gold and gray are too pale for small text on a light background, so that text uses `--gold-text`, `--teal-text`, and `--gray-text` from the top of `css/main.css`. The gold and teal ones are darker mixes of the Customizer colors and follow them. On dark sections, keep using `--gold`, `--teal-lt`, and `--gray`.
+
 ## Responsive Breakpoints
 
 | Breakpoint | Behavior |
@@ -345,10 +361,11 @@ This means:
 - To enforce a stricter CSP, create a **Cloudflare Transform Rule** (Rules → Transform Rules → Modify Response Header) that overwrites the `Content-Security-Policy` header at the edge
 - The `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy` headers set by the theme *are* passed through as-is
 - The theme's own policy is still what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter
+- The theme's policy also has `object-src 'none'; base-uri 'self'; form-action 'self'`. The live site doesn't until the same three are added at the edge. `object-src 'none'` turns off the inline PDF preview in WordPress's File block, and `form-action 'self'` blocks forms that post to another site
 
 ### Cloudflare IP ranges
 
-Site Guard's `site_guard_client_ip()` (used for rate limits and webmention limits) trusts the `CF-Connecting-IP` header only when `REMOTE_ADDR` belongs to Cloudflare. The ranges are in `site_guard_cloudflare_ranges()` (`inc/site-guard/form-guard.php`).
+Rate limits and webmention limits count by address, with a whole IPv6 /64 network as one visitor. Site Guard's `site_guard_client_ip()` finds that address and trusts the `CF-Connecting-IP` header only when `REMOTE_ADDR` belongs to Cloudflare. The ranges are in `site_guard_cloudflare_ranges()` (`inc/site-guard/form-guard.php`).
 
 **These ranges change occasionally.** If rate limiting stops working correctly (all submissions appearing to come from one IP), the ranges may be stale. Verify the current list at:
 

@@ -751,10 +751,10 @@ if ( ! function_exists( 'rt_get' ) ) {
 }
 
 
-// ── ONE-TIME CLEANUP: remove empty-string stored values so color pickers
-//    show their PHP defaults instead of a gray/blank swatch.
-//    get_theme_mods() is autoloaded — no extra DB hit per page load.
-add_action( 'after_setup_theme', function() {
+// ── CLEARED COLORS ────────────────────────────────────────────
+// Clearing a color picker saves an empty string, and the picker would then show
+// a blank swatch. Remove those after each Customizer save, so it shows the default.
+add_action( 'customize_save_after', function () {
 	$mods = get_theme_mods();
 	foreach ( array(
 		'site_tagline_color', 'hero_desc_color',

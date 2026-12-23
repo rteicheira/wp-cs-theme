@@ -2,7 +2,7 @@
 
 Hardening and spam protection for a classic WordPress theme. Drop the folder into a theme, add two lines to `functions.php`, and it covers XML-RPC, pingbacks, usernames, security headers, and spam protection for every public form. No plugin, no settings to fill in before it works.
 
-- Version 1.0.0
+- Version 1.0.1
 - License: GPL-2.0-or-later
 - Requires WordPress 6.2+ and PHP 7.4+
 
@@ -49,6 +49,7 @@ Hardening and spam protection for a classic WordPress theme. Drop the folder int
   - the REST user list is only available when logged in
   - author archives and `?author=1` return 404 (the canonical redirect can't reveal `/author/<username>/`)
   - oEmbed data has no author
+  - comments by registered users don't have the username in their CSS class
   - there's no users sitemap
   - the login page says "username, email address, or password is incorrect" without saying which
   - the "Lost your password?" form shows the same "Check your email" page whether or not the account exists
@@ -63,6 +64,7 @@ Hardening and spam protection for a classic WordPress theme. Drop the folder int
   - a link check: more than 2 links flags a message as possible spam, but it's still delivered
   - page passwords: 10 attempts per 10 minutes
   - password reset: 5 per hour
+  - each limit's clock starts at the first submission; for IPv6, a whole /64 network counts as one visitor
   - registration off (unless the theme allows it)
 - **Optional:** **Settings → Spam Protection** adds Cloudflare Turnstile (recommended) or Google reCAPTCHA v3/v2.
   - If the check can't run on a contact form, the message is still delivered, flagged "unverified".

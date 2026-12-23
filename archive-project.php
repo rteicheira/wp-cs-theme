@@ -1,4 +1,7 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <div class="projects-archive">
 
@@ -12,6 +15,7 @@
 				<?php
 				$live_url = get_post_meta( get_the_ID(), '_project_url',    true );
 				$gh_url   = get_post_meta( get_the_ID(), '_project_github', true );
+				if ( post_password_required() ) $live_url = $gh_url = ''; // Hidden until the password is entered.
 				$skills   = get_the_terms( get_the_ID(), 'skill' );
 				?>
 				<article class="project-card">

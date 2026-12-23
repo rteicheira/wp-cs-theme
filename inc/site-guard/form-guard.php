@@ -61,6 +61,8 @@ const SITE_GUARD_MAX_LINKS        = 2;   // More links than this: flagged as pos
 function site_guard_client_ip() {
 	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated by filter_var.
 	$cf_ip  = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? filter_var( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ), FILTER_VALIDATE_IP ) : false; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated by filter_var.
+	$remote = $remote ? site_guard_plain_ip( $remote ) : false;
+	$cf_ip  = $cf_ip ? site_guard_plain_ip( $cf_ip ) : false;
 
 	if ( $cf_ip ) {
 		$from_cloudflare = $remote && site_guard_ip_in_ranges( $remote, site_guard_cloudflare_ranges() );
@@ -69,6 +71,29 @@ function site_guard_client_ip() {
 		}
 	}
 	return $remote ? $remote : '0.0.0.0';
+}
+
+/**
+ * Some servers report an IPv4 visitor as IPv6 ("::ffff:192.0.2.1"). Returns the
+ * plain IPv4 address then, and any other address unchanged.
+ */
+function site_guard_plain_ip( $ip ) {
+	$bin = inet_pton( $ip );
+	if ( false !== $bin && 16 === strlen( $bin ) && 0 === strpos( $bin, str_repeat( "\0", 10 ) . "\xff\xff" ) ) {
+		return inet_ntop( substr( $bin, 12 ) );
+	}
+	return $ip;
+}
+
+/**
+ * Who a rate limit counts: the IPv4 address, or the first half (/64) of an IPv6
+ * one. An IPv6 connection usually comes with a whole /64 to pick addresses
+ * from, so counting single addresses wouldn't limit anything.
+ */
+function site_guard_visitor_key() {
+	$ip  = site_guard_client_ip();
+	$bin = inet_pton( $ip );
+	return false !== $bin && 16 === strlen( $bin ) ? inet_ntop( substr( $bin, 0, 8 ) . str_repeat( "\0", 8 ) ) . '/64' : $ip;
 }
 
 /**
@@ -157,22 +182,38 @@ function site_guard_form_token_age( $token ) {
 
 // ── RATE LIMIT ────────────────────────────────────────────────
 function site_guard_rate_limit_key( $form_id ) {
-	return 'site_guard_rl_' . md5( $form_id . '|' . site_guard_client_ip() . wp_salt( 'nonce' ) );
+	return 'site_guard_rl_' . md5( $form_id . '|' . site_guard_visitor_key() . wp_salt( 'nonce' ) );
+}
+
+/**
+ * The visitor's submissions so far: how many, and when the count starts over.
+ */
+function site_guard_rate_limit_state( $form_id ) {
+	$state = get_transient( site_guard_rate_limit_key( $form_id ) );
+	if ( ! is_array( $state ) || ! isset( $state['count'], $state['until'] ) || $state['until'] <= time() ) {
+		return array( 'count' => 0, 'until' => 0 );
+	}
+	return $state;
 }
 
 /**
  * Whether this visitor has used up the form's allowance.
  */
 function site_guard_rate_limited( $form_id, $limit = SITE_GUARD_RATE_LIMIT ) {
-	return (int) get_transient( site_guard_rate_limit_key( $form_id ) ) >= $limit;
+	return site_guard_rate_limit_state( $form_id )['count'] >= $limit;
 }
 
 /**
- * Count one submission (or attempt) against the visitor's allowance.
+ * Count one submission (or attempt) against the visitor's allowance. The window
+ * runs from the first one; later ones don't extend it.
  */
 function site_guard_form_record( $form_id, $window = SITE_GUARD_RATE_WINDOW ) {
-	$key = site_guard_rate_limit_key( $form_id );
-	set_transient( $key, (int) get_transient( $key ) + 1, $window );
+	$state = site_guard_rate_limit_state( $form_id );
+	if ( ! $state['count'] ) {
+		$state['until'] = time() + $window;
+	}
+	$state['count']++;
+	set_transient( site_guard_rate_limit_key( $form_id ), $state, max( 1, $state['until'] - time() ) );
 }
 
 

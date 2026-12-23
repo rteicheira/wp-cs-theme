@@ -1,4 +1,7 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <div class="error-404">
 	<div style="text-align:center;">

@@ -1,4 +1,7 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <div class="search-page">
 
@@ -26,7 +29,8 @@
 			<div class="post-list">
 				<?php while ( have_posts() ) : the_post();
 					$_type       = get_post_type();
-					$_type_label = $_type === 'project' ? 'Project' : 'Post';
+					$_type_obj   = get_post_type_object( $_type );
+					$_type_label = $_type_obj ? $_type_obj->labels->singular_name : '';
 				?>
 				<article id="post-<?php the_ID(); ?>" class="post-entry">
 					<?php if ( has_post_thumbnail() ) : ?>

@@ -8,6 +8,8 @@
  * Display order is set via Page Attributes → Order.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $eyebrow = rt_section_opt( 'certs', 'eyebrow', '// credentials' );
 $heading = rt_section_opt( 'certs', 'heading', 'Certifications' );
 $sub     = rt_section_opt( 'certs', 'sub',     'Professional certifications and industry credentials.' );
@@ -31,6 +33,8 @@ $certs_query = new WP_Query( array(
 		<p class="section-sub">
 			<?php echo esc_html( $sub ); ?>
 		</p>
+
+		<?php if ( ! $certs_query->have_posts() ) rt_example_note( __( 'Certifications', 'russteicheira' ) ); ?>
 
 		<div class="certs__grid">
 			<?php if ( $certs_query->have_posts() ) :
@@ -86,7 +90,7 @@ $certs_query = new WP_Query( array(
 				wp_reset_postdata();
 
 			else :
-				// Fallback displayed until certifications are created in WP Admin → Certifications
+				// Examples, for editors only (rt_has_content()), until certifications are created in WP Admin → Certifications
 				$fallback = array(
 					array( '🏅', 'Certified Security Professional',  'Example Institute',  '2024' ),
 					array( '🎓', 'Cloud Security Foundations',          'Example Academy',    '2023' ),

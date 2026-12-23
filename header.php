@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -17,17 +18,7 @@
 	<div class="nav-inner">
 
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nav-logo" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-			<?php
-			$site_icon_url = get_site_icon_url( 64 );
-			if ( $site_icon_url ) {
-				echo '<img src="' . esc_url( $site_icon_url ) . '" alt="' . esc_attr( get_bloginfo( 'name' ) ) . '" width="40" height="40">';
-			} else {
-				$_parts = explode( ' ', trim( get_bloginfo( 'name' ) ) );
-				$_ini   = strtoupper( substr( $_parts[0], 0, 1 ) );
-				$_ini  .= isset( $_parts[1] ) ? strtoupper( substr( $_parts[1], 0, 1 ) ) : '';
-				echo esc_html( $_ini ) . '<span aria-hidden="true">.</span>';
-			}
-			?>
+			<?php rt_site_logo(); ?>
 		</a>
 
 		<div class="nav-right">
@@ -95,4 +86,4 @@
 </div>
 <?php endif; ?>
 
-<main id="main-content">
+<main id="main-content" tabindex="-1">

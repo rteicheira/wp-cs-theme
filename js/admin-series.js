@@ -10,7 +10,7 @@
 
 	$( function () {
 
-		// Initialise drag-and-drop on every series list on the page.
+		// Initialize drag-and-drop on every series list on the page.
 		$( '.rt-series-list' ).sortable( {
 			handle:      '.rt-series-item__handle',
 			placeholder: 'rt-series-item rt-series-item--placeholder',

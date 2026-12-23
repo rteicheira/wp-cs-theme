@@ -14,9 +14,9 @@
  * - Application passwords are switched off. They let apps sign in through the
  *   REST API with a separate password that skips the login check.
  * - Usernames aren't published: no REST user list for visitors, no author
- *   archives or ?author= redirects, no author links in oEmbed data, no users
- *   sitemap, and neither the login page nor the lost-password form says
- *   whether a username or email address exists.
+ *   archives or ?author= redirects, no author links in oEmbed data, no
+ *   usernames in comment markup, no users sitemap, and neither the login page
+ *   nor the lost-password form says whether a username or email address exists.
  * - Security headers on front-end pages (see site_guard_send_security_headers()),
  *   and no WordPress version in the page source.
  *
@@ -111,6 +111,14 @@ function site_guard_oembed_without_author( $data ) {
 	return $data;
 }
 add_filter( 'oembed_response_data', 'site_guard_oembed_without_author' );
+
+// WordPress puts comment-author-<username> in the class of a registered user's comment.
+function site_guard_comment_class_without_username( $classes ) {
+	return array_values( array_filter( (array) $classes, function ( $class ) {
+		return 0 !== strpos( (string) $class, 'comment-author-' );
+	} ) );
+}
+add_filter( 'comment_class', 'site_guard_comment_class_without_username', 99 );
 
 // No users sitemap (it lists /author/<username>/ URLs).
 function site_guard_no_users_sitemap( $provider, $name ) {

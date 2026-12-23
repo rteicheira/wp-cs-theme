@@ -1,15 +1,21 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <?php while ( have_posts() ) : the_post(); ?>
 <?php
 	$_series_nav  = rt_series_nav();
 	$_toc         = rt_get_toc();
 	$_has_sidebar = $_series_nav || $_toc;
+	$_read_time   = rt_reading_time();
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class( $_has_sidebar ? 'single-post has-sidebar' : 'single-post' ); ?>>
 
-	<div class="reading-time-float"><?php echo esc_html( rt_reading_time() ); ?></div>
+	<?php if ( $_read_time ) : ?>
+	<div class="reading-time-float"><?php echo esc_html( $_read_time ); ?></div>
+	<?php endif; ?>
 
 	<header class="single-post__header">
 		<a class="u-url" href="<?php echo esc_url( get_permalink() ); ?>" hidden></a>
@@ -26,7 +32,9 @@
 			}
 			echo ' &middot; <span class="p-author h-card">' . esc_html( get_the_author() ) . '</span>';
 			?>
-			<span class="reading-time-inline"> &middot; <?php echo esc_html( rt_reading_time() ); ?></span>
+			<?php if ( $_read_time ) : ?>
+			<span class="reading-time-inline"> &middot; <?php echo esc_html( $_read_time ); ?></span>
+			<?php endif; ?>
 		</div>
 		<h1 class="single-post__title p-name"><?php echo esc_html( get_the_title() ); ?></h1>
 		<?php

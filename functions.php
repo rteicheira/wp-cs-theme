@@ -43,7 +43,7 @@ function rt_theme_setup() {
 		'gallery', 'caption', 'style', 'script',
 	) );
 	add_theme_support( 'automatic-feed-links' );
-	add_theme_support( 'customize-selective-refresh-widgets' );
+	add_theme_support( 'customize-selective-refresh-widgets' ); // Blog sidebar: the Customizer updates widgets without a reload.
 	add_theme_support( 'wp-block-styles' );
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'align-wide' );
@@ -98,9 +98,10 @@ function rt_enqueue_assets() {
 
 	wp_localize_script( 'rt-main', 'RT', array(
 		'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-		'nonce'         => wp_create_nonce( 'rt_nonce' ),
 		'typingPhrases' => rt_get_typing_phrases(),
 		'contactError'  => __( 'Something went wrong. Please try again or email me directly.', 'russteicheira' ),
+		'requiredError' => __( 'Please fill in this field.', 'russteicheira' ),
+		'emailError'    => __( 'Please enter a valid email address, like name@example.com.', 'russteicheira' ),
 	) );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
@@ -110,8 +111,61 @@ function rt_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'rt_enqueue_assets' );
 
 
+// ── LOGO ─────────────────────────────────────────────────────
+// Used in the nav and the footer: the site icon or, without one, the site
+// title's initials.
+function rt_site_logo() {
+    $name = get_bloginfo( 'name' );
+    $icon = get_site_icon_url( 64 );
+    if ( $icon ) {
+        echo '<img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="40" height="40">';
+        return;
+    }
+    $initials = '';
+    foreach ( array_slice( preg_split( '/ +/', trim( wp_specialchars_decode( $name, ENT_QUOTES ) ) ), 0, 2 ) as $word ) {
+        $initials .= mb_strtoupper( mb_substr( $word, 0, 1 ) );
+    }
+    echo esc_html( $initials ) . '<span aria-hidden="true">.</span>';
+}
+
+
+// ── EXAMPLE CONTENT ───────────────────────────────────────────
+// A new site shows example certifications, expertise, skills, and capabilities
+// so the layout makes sense. Only editors see them: to a visitor they'd read as
+// real credentials.
+function rt_can_see_examples() {
+    return current_user_can( 'edit_others_posts' );
+}
+
+// Whether a homepage section has something to show: published posts of its
+// type, or the examples for someone who can see them.
+function rt_has_content( $post_type ) {
+    $counts = wp_count_posts( $post_type );
+    return ! empty( $counts->publish ) || rt_can_see_examples();
+}
+
+function rt_example_note( $menu_name ) {
+    /* translators: %s: admin menu name, e.g. Certifications */
+    $text = sprintf( __( 'Examples: only editors can see these. Add your own under %s in the dashboard.', 'russteicheira' ), $menu_name );
+    echo '<p class="example-note">' . esc_html( $text ) . '</p>';
+}
+
+
+// ── PASSWORD-PROTECTED POSTS ──────────────────────────────────
+// Until the password is entered, no template shows the featured image: every
+// one of them asks has_post_thumbnail() first. (WordPress itself only hides
+// the content and excerpt.)
+add_filter( 'has_post_thumbnail', function ( $has_thumbnail, $post ) {
+    return $has_thumbnail && ( is_admin() || ! post_password_required( $post ) );
+}, 10, 2 );
+
+
 // ── READING TIME ─────────────────────────────────────────────
+// '' for a password-protected post the visitor hasn't unlocked.
 function rt_reading_time() {
+    if ( post_password_required() ) {
+        return '';
+    }
     $content    = get_post_field( 'post_content', get_the_ID() );
     $word_count = str_word_count( wp_strip_all_tags( $content ) );
     $minutes    = max( 1, (int) round( $word_count / 200 ) );
@@ -126,12 +180,14 @@ function rt_reading_time() {
 // wptexturize at 10) and inside rt_get_toc(), so the TOC links always match
 // the headings' IDs.
 function rt_add_heading_ids( $content ) {
-    $used = array();
-    return preg_replace_callback(
+    // IDs already in the content are taken, wherever they are, so a generated one can't repeat them.
+    preg_match_all( '/<[a-z][^>]*?\sid\s*=\s*["\']?([^"\'\s>]+)/i', $content, $found );
+    $used   = array_fill_keys( $found[1], true );
+    $result = preg_replace_callback(
         '/<h([234])\b([^>]*)>(.*?)<\/h\1>/is',
         function ( $m ) use ( &$used ) {
             // Leave headings that already carry an id untouched
-            if ( preg_match( '/\bid=/', $m[2] ) ) {
+            if ( preg_match( '/\sid\s*=/i', $m[2] ) ) {
                 return $m[0];
             }
             $base = sanitize_title( wp_strip_all_tags( $m[3] ) ) ?: 'heading';
@@ -145,6 +201,7 @@ function rt_add_heading_ids( $content ) {
         },
         $content
     );
+    return null === $result ? $content : $result; // null: the regex gave up. Show the post without IDs.
 }
 add_filter( 'the_content', function ( $content ) {
     return is_singular() ? rt_add_heading_ids( $content ) : $content;
@@ -155,11 +212,15 @@ add_filter( 'the_content', function ( $content ) {
 // whole the_content chain: running every content filter a second time would
 // double the work and repeat side effects of plugin filters (counters,
 // one-time enqueues). Only h2/h3 appear in the list (h4 gets an anchor but is
-// too granular to list). Returns '' if fewer than 3 qualifying headings are found.
+// too granular to list). Returns '' if fewer than 3 qualifying headings are found,
+// or if the post is password-protected and the visitor hasn't unlocked it.
 function rt_get_toc() {
+    if ( post_password_required() ) {
+        return '';
+    }
     $content = rt_add_heading_ids( wptexturize( do_blocks( get_post_field( 'post_content', get_the_ID() ) ) ) );
     if ( ! preg_match_all(
-        '/<h([23])\b[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)<\/h\1>/is',
+        '/<h([23])\b[^>]*\sid=["\']([^"\']+)["\'][^>]*>(.*?)<\/h\1>/is',
         $content,
         $matches
     ) ) {
@@ -231,9 +292,10 @@ function rt_related_posts() {
                 . get_the_post_thumbnail( null, 'blog-card', array( 'loading' => 'lazy' ) ) // Always below the article.
                 . '</a>';
         }
+        $time  = rt_reading_time();
         $html .= '<div class="related-post__body">'
             . '<a class="related-post__title" href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a>'
-            . '<p class="related-post__meta">' . esc_html( get_the_date( 'M j, Y' ) ) . ' &middot; ' . esc_html( rt_reading_time() ) . '</p>'
+            . '<p class="related-post__meta">' . esc_html( get_the_date( 'M j, Y' ) ) . ( $time ? ' &middot; ' . esc_html( $time ) : '' ) . '</p>'
             . '</div>'
             . '</article>';
     }
@@ -480,7 +542,6 @@ if ( ! function_exists( 'rt_grant_cpt_caps' ) ) {
 				"edit_others_{$plural}",
 				"edit_published_{$plural}",
 				"edit_private_{$plural}",
-				"create_{$plural}",
 				"publish_{$plural}",
 				"read_private_{$plural}",
 				"delete_{$plural}",
@@ -495,46 +556,18 @@ if ( ! function_exists( 'rt_grant_cpt_caps' ) ) {
 	add_action( 'after_switch_theme', 'rt_grant_cpt_caps' );
 }
 
+// Once per site, for installs where the theme was updated rather than activated.
+// The option is named v2 because certifications were added in a second round.
 if ( ! function_exists( 'rt_maybe_grant_cpt_caps' ) ) {
 	function rt_maybe_grant_cpt_caps() {
-		if ( get_option( 'rt_cpt_caps_v1' ) ) {
-			return;
-		}
-		rt_grant_cpt_caps();
-		update_option( 'rt_cpt_caps_v1', true, false );
-	}
-}
-add_action( 'admin_init', 'rt_maybe_grant_cpt_caps' );
-
-// One-time grant for certification caps on existing installs (v1 already ran).
-if ( ! function_exists( 'rt_maybe_grant_cpt_caps_v2' ) ) {
-	function rt_maybe_grant_cpt_caps_v2() {
 		if ( get_option( 'rt_cpt_caps_v2' ) ) {
 			return;
 		}
-		$administrator = get_role( 'administrator' );
-		if ( $administrator ) {
-			foreach ( array(
-				'edit_rt_certifications',
-				'edit_others_rt_certifications',
-				'edit_published_rt_certifications',
-				'edit_private_rt_certifications',
-				'create_rt_certifications',
-				'publish_rt_certifications',
-				'read_private_rt_certifications',
-				'delete_rt_certifications',
-				'delete_published_rt_certifications',
-				'delete_private_rt_certifications',
-				'delete_others_rt_certifications',
-			) as $cap ) {
-				$administrator->add_cap( $cap );
-			}
-		}
+		rt_grant_cpt_caps();
 		update_option( 'rt_cpt_caps_v2', true, false );
 	}
 }
-add_action( 'admin_init', 'rt_maybe_grant_cpt_caps_v2' );
-
+add_action( 'admin_init', 'rt_maybe_grant_cpt_caps' );
 
 
 // ── PROJECT META BOXES ────────────────────────────────────────
@@ -577,24 +610,17 @@ function rt_project_meta_box_cb( $post ) {
 }
 
 function rt_save_project_meta( $post_id ) {
-	$is_rest = defined( 'REST_REQUEST' ) && REST_REQUEST;
-	if ( $is_rest ) {
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return;
-		}
-	} else {
-		if ( ! isset( $_POST['rt_project_nonce'] ) ||
-			 ! wp_verify_nonce( $_POST['rt_project_nonce'], 'rt_project_meta' ) ) {
-			return;
-		}
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return;
-		}
+	// The block editor sends these fields as a normal form too, never through the REST API.
+	if ( ! isset( $_POST['rt_project_nonce'] ) ||
+		 ! wp_verify_nonce( $_POST['rt_project_nonce'], 'rt_project_meta' ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
 	}
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 		return;
 	}
-	// Meta box fields are only present on classic-style saves (incl. block editor meta box iframe).
 	if ( ! isset( $_POST['project_url'] ) && ! isset( $_POST['project_github'] ) && ! isset( $_POST['project_featured'] ) ) {
 		return;
 	}
@@ -1051,7 +1077,7 @@ add_action( 'admin_enqueue_scripts', 'rt_expertise_field_counters' );
 
 
 // ── CONTACT FORM AJAX ─────────────────────────────────────────
-// Visitor IP for rate limits: site_guard_client_ip() (Cloudflare detected automatically).
+// Rate limits count by site_guard_visitor_key() (Cloudflare detected automatically).
 
 function rt_handle_contact() {
 	// Spam checks (inc/site-guard/form-guard.php): honeypot, signed timestamp (instead of a
@@ -1076,13 +1102,18 @@ function rt_handle_contact() {
 			return;
 	}
 
-	$name    = isset( $_POST['name'] )    ? sanitize_text_field( wp_unslash( $_POST['name'] ) )        : '';
-	$email   = isset( $_POST['email'] )   ? sanitize_email( wp_unslash( $_POST['email'] ) )            : '';
-	$subject = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) )     : '';
-	$message = isset( $_POST['message'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['message'] ) ), 0, 2000 ) : '';
+	// Text only: a list (email[]=…) is never sent by the real form and counts as empty.
+	$fields = array();
+	foreach ( array( 'name', 'email', 'subject' ) as $key ) {
+		$fields[ $key ] = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- sanitized just below.
+	}
+	$name    = sanitize_text_field( $fields['name'] );
+	$email   = sanitize_email( $fields['email'] );
+	$subject = sanitize_text_field( $fields['subject'] );
+	$message = mb_substr( sanitize_textarea_field( $message_raw ), 0, 2000 );
 
 	// Strip CRLF and angle brackets to prevent header injection via $name/$subject.
-	$name    = str_replace( array( "\r", "\n", '<', '>' ), '', $name );
+	$name    = mb_substr( str_replace( array( "\r", "\n", '<', '>' ), '', $name ), 0, 100 );
 	$subject = str_replace( array( "\r", "\n" ), '', $subject );
 	$subject = $subject ? mb_substr( $subject, 0, 200 ) : 'Contact Form Submission';
 
@@ -1091,10 +1122,13 @@ function rt_handle_contact() {
 		return;
 	}
 
+	// wp_mail() splits Reply-To at commas, so "Doe, Jane" would break it.
+	$reply_name = trim( preg_replace( '/[ ,;"\\\\]+/', ' ', $name ) );
+
 	$to      = get_option( 'admin_email' );
 	$headers = array(
 		'Content-Type: text/plain; charset=UTF-8',
-		'Reply-To: ' . $name . ' <' . $email . '>',
+		'Reply-To: ' . $reply_name . ' <' . $email . '>',
 	);
 	$body = sprintf(
 		"Name: %s\nEmail: %s\nSubject: %s\n\nMessage:\n%s",
@@ -1153,21 +1187,6 @@ function rt_excerpt_more( $more ) {
 add_filter( 'excerpt_more', 'rt_excerpt_more' );
 
 
-// ── BODY CLASSES ──────────────────────────────────────────────
-function rt_body_classes( $classes ) {
-	if ( is_front_page() ) {
-		$classes[] = 'is-front-page';
-	}
-	if ( is_singular( 'project' ) ) {
-		$classes[] = 'is-project';
-	}
-	return $classes;
-}
-add_filter( 'body_class', 'rt_body_classes' );
-
-
-
-
 // ── COMMENTS ──────────────────────────────────────────────────
 // No Website field: Site Guard removes it (inc/site-guard/form-guard.php).
 
@@ -1193,13 +1212,14 @@ add_filter( 'comment_form_fields', function ( $fields ) {
  * The theme's Content-Security-Policy for front-end pages, sent by Site Guard.
  * frame-ancestors 'self' (not 'none') so the Customizer can show its
  * same-site preview frame; Gravatar serves comment avatars; the spam check's
- * provider is allowed when it's switched on.
+ * provider is allowed when it's switched on. No plugins (object-src), no changing
+ * where relative links point (base-uri), and forms only post back to this site.
  */
 function rt_content_security_policy() {
 	$captcha    = site_guard_captcha_csp_sources();
 	$script_src = trim( "'self' 'unsafe-inline' " . implode( ' ', $captcha['script'] ) );
 	$frame_src  = $captcha['frame'] ? ' frame-src ' . implode( ' ', $captcha['frame'] ) . ';' : '';
-	$csp        = "default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com; font-src 'self';{$frame_src} frame-ancestors 'self';";
+	$csp        = "default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com; font-src 'self';{$frame_src} frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self';";
 	/**
 	 * Filters the Content-Security-Policy header the theme sends on front-end
 	 * pages. Return '' to send none, e.g. when the host or a CDN sets its own
@@ -1408,40 +1428,20 @@ add_action( 'add_option_rt_sections',    'rt_flush_page_cache' );
 
 // ── HELPER: section header (eyebrow / heading / sub) ─────────
 /**
- * Fetch the three header fields for a section from a Draft page.
+ * The eyebrow, heading, and sub-heading of a homepage section, from
+ * WP Admin → Sections, with fallbacks for the ones left blank.
  *
- * Page setup (WP Admin → Pages → Add New — do once per section):
- *   Slug:    <$slug>  (e.g. 'expertise-content', 'portfolio-content')
- *   Status:  Draft
- *   Excerpt: Eyebrow label  (e.g. "// what I do")
- *   Title:   Section heading (e.g. "Core Expertise")
- *   Content: One-sentence sub-description
- *
- * @param string $slug     Page slug to look up.
+ * @param string $section  Section key: 'expertise', 'portfolio', or 'blog'.
  * @param array  $defaults Fallback strings: keys 'eyebrow', 'heading', 'sub'.
  * @return array
  */
 if ( ! function_exists( 'rt_get_section_header' ) ) {
-	function rt_get_section_header( $slug, $defaults = array() ) {
-		// Map page slugs to section settings keys
-		$slug_map = array(
-			'expertise-content' => 'expertise',
-			'portfolio-content' => 'portfolio',
-			'blog-content'      => 'blog',
-		);
-
-		$eyebrow = isset( $defaults['eyebrow'] ) ? $defaults['eyebrow'] : '';
-		$heading = isset( $defaults['heading'] ) ? $defaults['heading'] : '';
-		$sub     = isset( $defaults['sub'] )     ? $defaults['sub']     : '';
-
-		if ( isset( $slug_map[ $slug ] ) ) {
-			$section = $slug_map[ $slug ];
-			$eyebrow = rt_section_opt( $section, 'eyebrow', $eyebrow );
-			$heading = rt_section_opt( $section, 'heading', $heading );
-			$sub     = rt_section_opt( $section, 'sub',     $sub );
+	function rt_get_section_header( $section, $defaults = array() ) {
+		$header = array();
+		foreach ( array( 'eyebrow', 'heading', 'sub' ) as $key ) {
+			$header[ $key ] = rt_section_opt( $section, $key, isset( $defaults[ $key ] ) ? $defaults[ $key ] : '' );
 		}
-
-		return compact( 'eyebrow', 'heading', 'sub' );
+		return $header;
 	}
 }
 

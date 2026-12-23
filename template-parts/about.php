@@ -3,8 +3,10 @@
  * About section — content managed via WP Admin → Sections.
  *
  * Fields: Eyebrow, Heading, Body (HTML), Skills (comma-separated).
- * Falls back to neutral placeholders until saved.
+ * Example skills and capabilities show to editors only, until real ones are added.
  */
+
+defined( 'ABSPATH' ) || exit;
 
 $eyebrow = rt_section_opt( 'about', 'eyebrow', '// about me' );
 $heading = rt_section_opt( 'about', 'heading', 'About Me' );
@@ -25,14 +27,17 @@ if ( $skills_raw ) {
 			$skills[] = $term; // store full object so we can link
 		}
 	}
-} else {
+} elseif ( rt_can_see_examples() ) {
 	$skills = array( 'Network Security', 'Risk Assessment', 'PCI DSS', 'Cloud Security', 'Python', 'Automation', 'Compliance', 'Incident Response' );
+} else {
+	$skills = array();
 }
+$show_capabilities = rt_has_content( 'capability' );
 ?>
 
 <section class="about" id="about">
 	<div class="section-inner">
-		<div class="about__grid">
+		<div class="about__grid<?php echo $show_capabilities ? '' : ' about__grid--solo'; ?>">
 
 			<div class="about__text">
 				<?php if ( $portrait_url ) : ?>
@@ -55,6 +60,7 @@ if ( $skills_raw ) {
 				</div>
 
 				<?php if ( ! empty( $skills ) ) : ?>
+					<?php if ( ! $skills_raw ) rt_example_note( __( 'Sections → About', 'russteicheira' ) ); ?>
 					<div class="about__badges" aria-label="<?php esc_attr_e( 'Skills', 'russteicheira' ); ?>">
 						<?php foreach ( $skills as $skill ) :
 							if ( $skill instanceof WP_Term ) :
@@ -73,6 +79,7 @@ if ( $skills_raw ) {
 				<?php endif; ?>
 			</div>
 
+			<?php if ( $show_capabilities ) : ?>
 			<div class="about__highlight" aria-label="<?php esc_attr_e( 'Core capabilities', 'russteicheira' ); ?>">
 				<?php
 				$cap_query = new WP_Query( array(
@@ -100,7 +107,8 @@ if ( $skills_raw ) {
 					wp_reset_postdata();
 
 				else :
-					// Fallback until capabilities are created in WP Admin
+					// Examples, for editors only (rt_has_content()), until capabilities are created in WP Admin
+					rt_example_note( __( 'Capabilities', 'russteicheira' ) );
 					$fallback = array(
 						array( '🔐', 'Security Architecture',   'Designing and implementing security controls across enterprise environments.' ),
 						array( '📋', 'Compliance & Governance',  'PCI DSS, HIPAA, and SOC 2 compliance program management and gap assessments.' ),
@@ -119,6 +127,7 @@ if ( $skills_raw ) {
 				endif;
 				?>
 			</div>
+			<?php endif; ?>
 
 		</div>
 	</div>

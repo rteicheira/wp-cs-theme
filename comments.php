@@ -1,4 +1,6 @@
 <?php
+defined( 'ABSPATH' ) || exit;
+
 if ( post_password_required() ) {
 	return;
 }
@@ -40,7 +42,7 @@ $_reg_count  = get_comments( array(
 					$name   = $wm->comment_author ?: __( 'Someone', 'russteicheira' );
 					$url    = $wm->comment_author_url ?: get_comment_meta( $wm->comment_ID, 'webmention_source', true );
 				?>
-					<a class="webmentions__face" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $name ); ?>" target="_blank" rel="noopener noreferrer">
+					<a class="webmentions__face" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $name ); ?>" target="_blank" rel="nofollow ugc noopener noreferrer">
 						<span class="webmentions__face-initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
 					</a>
 				<?php endforeach; ?>
@@ -68,9 +70,9 @@ $_reg_count  = get_comments( array(
 					<div class="webmention-item__meta">
 						<span class="webmention-item__initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
 						<div class="webmention-item__byline">
-							<a class="webmention-item__author" href="<?php echo esc_url( $wm->comment_author_url ?: $source ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $name ); ?></a>
+							<a class="webmention-item__author" href="<?php echo esc_url( $wm->comment_author_url ?: $source ); ?>" target="_blank" rel="nofollow ugc noopener noreferrer"><?php echo esc_html( $name ); ?></a>
 							<span class="webmention-item__type" aria-hidden="true"><?php echo $type_icon; ?></span>
-							<a class="webmention-item__source" href="<?php echo esc_url( $source ); ?>" target="_blank" rel="noopener noreferrer">
+							<a class="webmention-item__source" href="<?php echo esc_url( $source ); ?>" target="_blank" rel="nofollow ugc noopener noreferrer">
 								<?php echo esc_html( $title ?: parse_url( $source, PHP_URL_HOST ) ); ?>
 							</a>
 							<time class="webmention-item__date" datetime="<?php echo esc_attr( $wm->comment_date_gmt . 'Z' ); ?>">

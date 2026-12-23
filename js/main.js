@@ -1,13 +1,9 @@
 /**
  * RussTeicheira — main.js
- * Nav toggle, submenus, typewriter, contact form AJAX, smooth scroll.
+ * Nav toggle, submenus, typewriter, contact form AJAX.
+ * Links to a section use the browser's own scrolling: scroll-behavior and
+ * scroll-padding-top in main.css make it smooth and clear the fixed nav.
  */
-// Disable scroll restoration so Chrome won't replay a horizontal scroll
-// position into the html scroll container created by overflow-x:hidden.
-if ( 'scrollRestoration' in history ) {
-  history.scrollRestoration = 'manual';
-}
-
 ( function () {
   'use strict';
 
@@ -79,6 +75,7 @@ if ( 'scrollRestoration' in history ) {
       if ( e.key === 'Escape' ) closeSearch();
       return;
     }
+    if ( ! searchOverlay ) return; // Search is off: leave the keys to the browser.
     var ae  = document.activeElement;
     var tag = ae ? ae.tagName : '';
     if ( ( e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && ! ( ae && ae.isContentEditable ) ) ||
@@ -115,8 +112,9 @@ if ( 'scrollRestoration' in history ) {
     document.addEventListener( 'keydown', function ( e ) {
       if ( e.key === 'Escape' ) {
         if ( searchOverlay && searchOverlay.classList.contains( 'is-open' ) ) return;
+        if ( toggle.getAttribute( 'aria-expanded' ) !== 'true' ) return;
         closeNav();
-        if ( toggle ) toggle.focus();
+        toggle.focus();
       }
     } );
   }
@@ -302,25 +300,47 @@ if ( 'scrollRestoration' in history ) {
   var status = document.getElementById( 'form-status' );
   var submit = document.getElementById( 'contact-submit' );
 
+  // The message sits under the field and is tied to it, so screen readers read it out.
+  function showFieldError( field, text ) {
+    var note = document.createElement( 'span' );
+    note.id          = field.id + '-error';
+    note.className   = 'form-error';
+    note.textContent = text || '';
+    field.parentNode.appendChild( note );
+    field.classList.add( 'is-invalid' );
+    field.setAttribute( 'aria-invalid', 'true' );
+    field.setAttribute( 'aria-describedby', note.id );
+  }
+
+  function clearFieldError( field ) {
+    var note = document.getElementById( field.id + '-error' );
+    if ( ! note ) return;
+    note.parentNode.removeChild( note );
+    field.classList.remove( 'is-invalid' );
+    field.removeAttribute( 'aria-invalid' );
+    field.removeAttribute( 'aria-describedby' );
+  }
+
   if ( form && submit && status && typeof RT !== 'undefined' ) {
     form.addEventListener( 'submit', function ( e ) {
       e.preventDefault();
 
       // Client-side validation
-      var valid = true;
+      var firstInvalid = null;
       var required = form.querySelectorAll( '[required]' );
       required.forEach( function ( field ) {
-        field.classList.remove( 'is-invalid' );
-        field.removeAttribute( 'aria-invalid' );
+        clearFieldError( field );
         var empty   = ! field.value.trim();
         var badMail = field.type === 'email' && ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( field.value );
         if ( empty || badMail ) {
-          field.classList.add( 'is-invalid' );
-          field.setAttribute( 'aria-invalid', 'true' );
-          valid = false;
+          showFieldError( field, empty ? RT.requiredError : RT.emailError );
+          firstInvalid = firstInvalid || field;
         }
       } );
-      if ( ! valid ) return;
+      if ( firstInvalid ) {
+        firstInvalid.focus();
+        return;
+      }
 
       submit.classList.add( 'is-loading' );
       submit.disabled = true;
@@ -334,7 +354,6 @@ if ( 'scrollRestoration' in history ) {
         .then( function () {
           var data = new FormData( form );
           data.append( 'action', 'rt_contact' );
-          data.append( 'nonce',  RT.nonce );
           return fetch( RT.ajaxUrl, { method: 'POST', body: data } );
         } )
         .then( function ( res ) { return res.json(); } )
@@ -352,22 +371,21 @@ if ( 'scrollRestoration' in history ) {
           submit.classList.remove( 'is-loading' );
           submit.disabled = false;
           if ( status.scrollIntoView ) {
-            status.scrollIntoView( { behavior: 'smooth', block: 'nearest' } );
+            status.scrollIntoView( { block: 'nearest' } );
           }
         } );
     } );
 
     form.querySelectorAll( 'input, textarea' ).forEach( function ( field ) {
       field.addEventListener( 'input', function () {
-        field.classList.remove( 'is-invalid' );
-        field.removeAttribute( 'aria-invalid' );
+        clearFieldError( field );
       } );
     } );
   }
 
   // ── BACK TO TOP ────────────────────────────────────────────
-  // pageshow fires after scroll restoration; reset horizontal scroll here
-  // so the browser can't replay it after history.scrollRestoration='manual'.
+  // pageshow fires after scroll restoration; reset horizontal scroll here so the
+  // browser can't replay one into the html scroll container (overflow-x: hidden).
   window.addEventListener( 'pageshow', function () {
     document.documentElement.scrollLeft = 0;
   }, { passive: true } );
@@ -379,20 +397,8 @@ if ( 'scrollRestoration' in history ) {
     }, { passive: true } );
 
     btt.addEventListener( 'click', function () {
-      window.scrollTo( { top: 0, left: 0, behavior: 'smooth' } );
+      window.scrollTo( 0, 0 ); // Smooth or not: scroll-behavior in main.css.
     } );
   }
-
-  // ── SMOOTH SCROLL ─────────────────────────────────────────
-  document.querySelectorAll( 'a[href^="#"]' ).forEach( function ( anchor ) {
-    anchor.addEventListener( 'click', function ( e ) {
-      var hash   = anchor.getAttribute( 'href' );
-      var target = hash && hash.length > 1 ? document.getElementById( hash.slice( 1 ) ) : null;
-      if ( ! target ) return;
-      e.preventDefault();
-      var top = target.getBoundingClientRect().top + window.pageYOffset - 85;
-      window.scrollTo( { top: top, behavior: 'smooth' } );
-    } );
-  } );
 
 } )();

@@ -1,4 +1,7 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <div class="blog-layout">
 
@@ -30,6 +33,7 @@
 				<?php if ( 'project' === $_pt ) :
 					$_live  = get_post_meta( get_the_ID(), '_project_url',    true );
 					$_gh    = get_post_meta( get_the_ID(), '_project_github', true );
+					if ( post_password_required() ) $_live = $_gh = ''; // Hidden until the password is entered.
 					$_ptags = get_the_terms( get_the_ID(), 'skill' );
 				?>
 				<article id="post-<?php the_ID(); ?>" class="project-card">

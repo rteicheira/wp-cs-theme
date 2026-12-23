@@ -12,7 +12,9 @@
  *   Order:   Page Attributes → Order controls display sequence
  */
 
-$header = rt_get_section_header( 'expertise-content', array(
+defined( 'ABSPATH' ) || exit;
+
+$header = rt_get_section_header( 'expertise', array(
 	'eyebrow' => '// what I do',
 	'heading' => 'Core Expertise',
 	'sub'     => 'A selection of the skills and disciplines I apply day-to-day.',
@@ -37,6 +39,8 @@ $expertise_query = new WP_Query( array(
 		<p class="section-sub section-sub--light">
 			<?php echo esc_html( $header['sub'] ); ?>
 		</p>
+
+		<?php if ( ! $expertise_query->have_posts() ) rt_example_note( __( 'Expertise', 'russteicheira' ) ); ?>
 
 		<div class="expertise__grid">
 			<?php if ( $expertise_query->have_posts() ) :
@@ -68,7 +72,7 @@ $expertise_query = new WP_Query( array(
 				wp_reset_postdata();
 
 			else :
-				// Fallback cards shown until expertise posts are created in WP Admin
+				// Examples, for editors only (rt_has_content()), until expertise posts are created in WP Admin
 				$fallback = array(
 					array( '🔐', 'Security Engineering',       'Designing layered security controls, hardening systems, and reducing attack surface across on-prem and cloud environments.',  array( 'Architecture', 'Hardening', 'Zero Trust' ) ),
 					array( '📋', 'Compliance & Audit',          'Leading PCI DSS, SOC 2, and HIPAA assessments, managing remediation backlogs, and preparing for external audits.',                 array( 'PCI DSS', 'SOC 2', 'HIPAA' ) ),

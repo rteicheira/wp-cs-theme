@@ -1,4 +1,7 @@
-<?php get_header(); ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+?>
 
 <div class="blog-layout">
 
@@ -7,8 +10,6 @@
 			<?php
 			if ( is_category() )      single_cat_title( '', true );
 			elseif ( is_tag() )       single_tag_title( '', true );
-			elseif ( is_author() )    echo esc_html( get_the_author() );
-			elseif ( is_search() )    printf( esc_html__( 'Search: %s', 'russteicheira' ), esc_html( get_search_query() ) );
 			elseif ( is_archive() )   the_archive_title( '', true );
 			else                      esc_html_e( 'Latest Posts', 'russteicheira' );
 			?>

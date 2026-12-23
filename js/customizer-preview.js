@@ -50,11 +50,11 @@
         value.bind( function ( to ) {
             var copy = document.querySelector( '.footer-copy' );
             if ( ! copy ) return;
-            var built = document.querySelector( '.footer-built' );
+            var built = document.querySelector( '.footer-credit' );
             if ( to ) {
                 if ( ! built ) {
                     built = document.createElement( 'span' );
-                    built.className = 'footer-built';
+                    built.className = 'footer-credit';
                     copy.parentNode.appendChild( built );
                 }
                 built.textContent = to;

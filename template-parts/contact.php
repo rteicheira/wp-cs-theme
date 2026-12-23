@@ -1,4 +1,6 @@
 <?php
+defined( 'ABSPATH' ) || exit;
+
 $eyebrow = rt_section_opt( 'contact', 'eyebrow', '// get in touch' );
 $heading = rt_section_opt( 'contact', 'heading', 'Get in Touch' );
 $subtext = rt_section_opt( 'contact', 'sub',     '' );
