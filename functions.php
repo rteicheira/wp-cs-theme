@@ -17,9 +17,17 @@ require_once RT_DIR . '/inc/customizer.php';
 require_once RT_DIR . '/inc/section-settings.php';
 require_once RT_DIR . '/inc/series-manager.php';
 require_once RT_DIR . '/inc/webmention.php';
-require_once RT_DIR . '/inc/spam-protection.php';
-require_once RT_DIR . '/inc/form-guard.php';
-require_once RT_DIR . '/inc/hardening.php';
+
+// Hardening + spam protection, shared unchanged across themes (inc/site-guard/README.md).
+require_once RT_DIR . '/inc/site-guard/site-guard.php';
+add_theme_support(
+	'site-guard',
+	array(
+		'blog'          => true, // Archives and feeds stay.
+		'comments'      => true, // Visitors can comment (guarded by Site Guard).
+		'legacy_option' => 'rt_spam_protection', // Spam-protection keys saved before Site Guard.
+	)
+);
 
 
 // ── THEME SETUP ──────────────────────────────────────────────
@@ -1043,67 +1051,14 @@ add_action( 'admin_enqueue_scripts', 'rt_expertise_field_counters' );
 
 
 // ── CONTACT FORM AJAX ─────────────────────────────────────────
-function rt_get_visitor_ip() {
-	static $cf_cidrs = array(
-		// IPv4
-		'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
-		'141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
-		'197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
-		'104.24.0.0/14',   '172.64.0.0/13',   '131.0.72.0/22',
-		// IPv6
-		'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
-		'2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
-	);
-
-	$remote = sanitize_text_field( wp_unslash( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '' ) );
-	$cf_hdr = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? $_SERVER['HTTP_CF_CONNECTING_IP'] : '';
-
-	if ( $cf_hdr && filter_var( $cf_hdr, FILTER_VALIDATE_IP ) && rt_ip_in_ranges( $remote, $cf_cidrs ) ) {
-		return sanitize_text_field( wp_unslash( $cf_hdr ) );
-	}
-
-	return $remote;
-}
-
-function rt_ip_in_ranges( $ip, $cidrs ) {
-	$ip_bin = inet_pton( $ip );
-	if ( $ip_bin === false ) {
-		return false;
-	}
-	foreach ( $cidrs as $cidr ) {
-		list( $net, $bits ) = explode( '/', $cidr );
-		$net_bin = inet_pton( $net );
-		if ( $net_bin === false || strlen( $net_bin ) !== strlen( $ip_bin ) ) {
-			continue;
-		}
-		$bits  = (int) $bits;
-		$bytes = strlen( $ip_bin );
-		$match = true;
-		for ( $i = 0; $i < $bytes; $i++ ) {
-			$remaining = $bits - $i * 8;
-			if ( $remaining >= 8 ) {
-				$mask = 0xff;
-			} elseif ( $remaining > 0 ) {
-				$mask = 0xff & ( 0xff << ( 8 - $remaining ) );
-			} else {
-				$mask = 0;
-			}
-			if ( ( ord( $ip_bin[ $i ] ) & $mask ) !== ( ord( $net_bin[ $i ] ) & $mask ) ) {
-				$match = false;
-				break;
-			}
-		}
-		if ( $match ) return true;
-	}
-	return false;
-}
+// Visitor IP for rate limits: site_guard_client_ip() (Cloudflare detected automatically).
 
 function rt_handle_contact() {
-	// Spam checks (inc/form-guard.php): honeypot, signed timestamp (instead of a
+	// Spam checks (inc/site-guard/form-guard.php): honeypot, signed timestamp (instead of a
 	// nonce, which goes stale on cached pages), 5 per visitor per hour,
 	// Turnstile/reCAPTCHA, link check.
 	$message_raw = isset( $_POST['message'] ) && is_string( $_POST['message'] ) ? wp_unslash( $_POST['message'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- only scanned for links.
-	$guard       = rt_form_guard_check( 'contact', array( 'limit' => 5, 'text' => $message_raw ) );
+	$guard       = site_guard_form_check( 'contact', array( 'limit' => 5, 'text' => $message_raw ) );
 	switch ( $guard['status'] ) {
 		case 'honeypot':
 			// Pretend it worked; bots don't need to know.
@@ -1148,7 +1103,7 @@ function rt_handle_contact() {
 
 	// Count every attempt regardless of delivery outcome — counting only on success
 	// would let a broken SMTP connection bypass the rate limit entirely.
-	rt_form_guard_record( 'contact', HOUR_IN_SECONDS );
+	site_guard_form_record( 'contact', HOUR_IN_SECONDS );
 
 	// Doubtful messages are still sent, flagged, rather than lose a real one.
 	if ( in_array( 'links', $guard['flags'], true ) ) {
@@ -1214,10 +1169,7 @@ add_filter( 'body_class', 'rt_body_classes' );
 
 
 // ── COMMENTS ──────────────────────────────────────────────────
-add_filter( 'comment_form_default_fields', function ( $fields ) {
-	unset( $fields['url'] );
-	return $fields;
-} );
+// No Website field: Site Guard removes it (inc/site-guard/form-guard.php).
 
 add_filter( 'comment_form_fields', function ( $fields ) {
 	$order   = array( 'author', 'email', 'comment', 'cookies' );
@@ -1236,41 +1188,28 @@ add_filter( 'comment_form_fields', function ( $fields ) {
 } );
 
 // ── SECURITY ──────────────────────────────────────────────────
-remove_action( 'wp_head', 'wp_generator' );
-remove_action( 'wp_head', 'wlwmanifest_link' );
-remove_action( 'wp_head', 'rsd_link' );
-add_filter( 'the_generator', '__return_empty_string' );
-
-if ( ! function_exists( 'rt_send_security_headers' ) ) {
-	function rt_send_security_headers() {
-		$captcha    = rt_captcha_csp_sources();
-		$script_src = trim( "'self' 'unsafe-inline' " . implode( ' ', $captcha['script'] ) );
-		$frame_src  = $captcha['frame'] ? ' frame-src ' . implode( ' ', $captcha['frame'] ) . ';' : '';
-
-		header( 'X-Frame-Options: SAMEORIGIN' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
-		header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
-		// frame-ancestors 'self' (not 'none') so the Customizer can show its
-		// same-site preview frame; Gravatar serves comment avatars.
-		$csp = "default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com; font-src 'self';{$frame_src} frame-ancestors 'self';";
-		/**
-		 * Filters the Content-Security-Policy header the theme sends on front-end
-		 * pages. Return '' to send none, e.g. when the host or a CDN sets its own
-		 * (production replaces it with a Cloudflare Transform Rule; see README).
-		 *
-		 * @param string $csp The policy.
-		 */
-		$csp = (string) apply_filters( 'rt_content_security_policy', $csp );
-		if ( '' !== $csp ) {
-			header( 'Content-Security-Policy: ' . $csp );
-		}
-		if ( is_ssl() ) {
-			header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
-		}
-	}
+// Site Guard sends the other security headers and hides the WordPress version.
+/**
+ * The theme's Content-Security-Policy for front-end pages, sent by Site Guard.
+ * frame-ancestors 'self' (not 'none') so the Customizer can show its
+ * same-site preview frame; Gravatar serves comment avatars; the spam check's
+ * provider is allowed when it's switched on.
+ */
+function rt_content_security_policy() {
+	$captcha    = site_guard_captcha_csp_sources();
+	$script_src = trim( "'self' 'unsafe-inline' " . implode( ' ', $captcha['script'] ) );
+	$frame_src  = $captcha['frame'] ? ' frame-src ' . implode( ' ', $captcha['frame'] ) . ';' : '';
+	$csp        = "default-src 'self'; script-src {$script_src}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com; font-src 'self';{$frame_src} frame-ancestors 'self';";
+	/**
+	 * Filters the Content-Security-Policy header the theme sends on front-end
+	 * pages. Return '' to send none, e.g. when the host or a CDN sets its own
+	 * (production replaces it with a Cloudflare Transform Rule; see README).
+	 *
+	 * @param string $csp The policy.
+	 */
+	return (string) apply_filters( 'rt_content_security_policy', $csp );
 }
-add_action( 'send_headers', 'rt_send_security_headers' );
+add_filter( 'site_guard_content_security_policy', 'rt_content_security_policy' );
 
 
 // ── TAXONOMY: Skills (for the About page badges) ─────────────

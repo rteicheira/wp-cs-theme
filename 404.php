@@ -7,6 +7,7 @@
 		<p class="error-404__desc">
 			<?php esc_html_e( "That path doesn't resolve. It may have moved, been removed, or never existed.", 'russteicheira' ); ?>
 		</p>
+		<?php if ( site_guard_search_enabled() ) : ?>
 		<form class="error-404__search" role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
 			<label class="screen-reader-text" for="error-404-search"><?php esc_html_e( 'Search', 'russteicheira' ); ?></label>
 			<input
@@ -19,6 +20,7 @@
 			>
 			<button type="submit" class="btn btn--primary"><?php esc_html_e( 'Search', 'russteicheira' ); ?></button>
 		</form>
+		<?php endif; ?>
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="error-404__home">
 			← <?php esc_html_e( 'Back to Home', 'russteicheira' ); ?>
 		</a>

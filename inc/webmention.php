@@ -96,7 +96,7 @@ function rt_wm_receive( WP_REST_Request $request ) {
 
 	// rate-limit: 20 webmentions per sending IP per hour (many source domains
 	// from one sender would otherwise slip past the per-domain limit below)
-	$ip_key   = 'rt_wm_ip_' . md5( rt_get_visitor_ip() . wp_salt( 'nonce' ) );
+	$ip_key   = 'rt_wm_ip_' . md5( site_guard_client_ip() . wp_salt( 'nonce' ) );
 	$ip_count = (int) get_transient( $ip_key );
 	if ( $ip_count >= 20 ) {
 		return new WP_Error( 'rate_limited', 'Too many webmentions from this address.', array( 'status' => 429 ) );

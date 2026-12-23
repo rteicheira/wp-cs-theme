@@ -52,7 +52,6 @@ wp-cs-theme/
 │       └── space-grotesk-v22-latin.woff2
 ├── js/
 │   ├── main.js                ← Nav, search overlay, typewriter, smooth scroll, contact AJAX
-│   ├── spam-protection.js     ← Turnstile / reCAPTCHA token handling for contact, comment + login forms
 │   ├── prism.js               ← Prism syntax highlighting library (vendor)
 │   ├── admin-sections.js      ← Sections admin page: color picker, media uploader, tab nav
 │   ├── admin-sections-skills.js ← Sections admin page: About section skills tag widget
@@ -77,9 +76,7 @@ wp-cs-theme/
     ├── section-settings.php   ← Sections admin page (visibility, colors, bg images)
     ├── customizer.php         ← Customizer panels, settings, controls
     ├── series-manager.php     ← Series Manager admin page (drag-to-reorder posts in a series)
-    ├── spam-protection.php    ← Settings → Spam Protection (Cloudflare Turnstile / Google reCAPTCHA)
-    ├── form-guard.php         ← Anti-spam for every public form (honeypot, timestamp, rate limits, link check, comments, post passwords, password reset, no sign-ups)
-    ├── hardening.php          ← XML-RPC and application passwords off, usernames kept private
+    ├── site-guard/            ← Site Guard: hardening + spam protection, identical in every theme (see "Site Guard" below; don't edit here)
     └── fallback-nav.php       ← Hardcoded nav if no WP menu assigned
 ```
 
@@ -191,12 +188,26 @@ Social/contact icons in the footer are pulled from the **Contact** section link 
 Submits via WordPress AJAX to `wp_mail()`. No plugin required.
 Destination email = WP admin email (`Settings → General → Administration Email Address`).
 
-**Spam checks** come from `inc/form-guard.php`:
+**Spam checks** come from Site Guard (`inc/site-guard/form-guard.php`):
 - **Honeypot:** a hidden field only bots fill in. The bot is told the message was sent.
 - **Signed timestamp:** anything sent faster than a person can type is refused. Unlike a WordPress nonce, the timestamp never expires, so the form keeps working on cached pages.
 - **Rate limit:** 5 messages per visitor per hour.
 - **Turnstile/reCAPTCHA**, when switched on.
 - **Link check:** a message with more than 2 links is still sent, but with **[Possible spam]** in the subject and a warning not to click the links.
+
+## Site Guard
+
+Hardening and spam protection live in `inc/site-guard/`, shared unchanged with the other themes; its own [README](inc/site-guard/README.md) documents everything it does. **Don't edit those files here:** change them once and copy the folder to every theme. This theme's settings are in `functions.php`:
+
+```php
+add_theme_support( 'site-guard', array(
+	'blog'          => true,                 // archives and feeds stay
+	'comments'      => true,                 // visitors can comment (guarded below)
+	'legacy_option' => 'rt_spam_protection', // keys saved before Site Guard are copied over once
+) );
+```
+
+**Site search** is on: **Settings → Reading → Site search**. Turning it off makes searches 404 and hides the header search button, the search overlay and the 404 page's search form.
 
 ## Spam Protection
 
@@ -224,9 +235,9 @@ The provider script loads only on pages with a protected form, on first focus of
 - XML-RPC and application passwords are switched off entirely (see *Hardening* below), so neither can be used to get around the check.
 - Sites that saved their settings before login protection existed keep it unticked until it's switched on.
 - **Test first:** after saving, open the login page in a private window and make sure you can still log in.
-- **Locked out?** Add `define( 'RT_SPAM_PROTECTION_OFF', true );` to `wp-config.php`, log in, fix the settings, then remove the line. While it's set, the settings page shows a warning that protection is switched off.
+- **Locked out?** Add `define( 'SITE_GUARD_SPAM_PROTECTION_OFF', true );` to `wp-config.php`, log in, fix the settings, then remove the line. While it's set, the settings page shows a warning that protection is switched off.
 
-**Other public forms** (`inc/form-guard.php`):
+**Other public forms** (Site Guard's `form-guard.php`):
 
 - **Blog comments:** a honeypot and signed timestamp, and at most 5 comments per visitor per 10 minutes. These checks run before the Turnstile/reCAPTCHA check. Logged-in users, pingbacks, and webmentions are never checked. WordPress already holds link-heavy comments for moderation (Settings → Discussion).
 - **Comments are text only, with no website URL.** The form has no Website field, but WordPress's comment handler still accepts a `url` value from anything that posts to it directly, which is how spam bots attach links. So:
@@ -239,10 +250,10 @@ The provider script loads only on pages with a protected form, on first focus of
 - **Password-protected posts:** the post-password form gets the honeypot, timestamp, and log-in Turnstile/reCAPTCHA check, plus 10 attempts per visitor per 10 minutes, so post passwords can't be guessed.
 - **Password reset:** at most 5 "Lost your password?" requests per visitor per hour, even with Turnstile/reCAPTCHA off.
 - **Registration is always off.** It's not a membership site, so no spam accounts can be created.
-- **Adding a form later:** follow the steps in `inc/form-guard.php`'s header.
-  1. Print `rt_form_guard_fields( 'my-form' )` inside the form, and `rt_captcha_field_html( 'contact' )` before the submit button.
-  2. Call `rt_form_guard_check( 'my-form' )` first in the handler.
-  3. Call `rt_form_guard_record( 'my-form' )` once the submission is accepted.
+- **Adding a form later:** follow "Adding a form" in the Site Guard README.
+  1. Print `site_guard_form_fields( 'my-form' )` inside the form, and `site_guard_captcha_field_html( 'contact' )` before the submit button (`array( 'ajax' => true )` for a form sent by JavaScript, like the contact form).
+  2. Call `site_guard_form_check( 'my-form' )` first in the handler.
+  3. Call `site_guard_form_record( 'my-form' )` once the submission is accepted.
 
 **With Wordfence active,** the theme leaves log-in security to Wordfence. Wordfence covers log in, password reset, and registration with brute-force limits, its own captcha, and 2FA.
 - **Switched off:**
@@ -255,7 +266,7 @@ The provider script loads only on pages with a protected form, on first focus of
   - Hardening
 - **Settings screen:** Settings → Spam Protection shows a notice while this is in effect.
 - **Active, not just installed:** an installed but deactivated Wordfence protects nothing.
-- **To keep the theme's checks anyway:** add `add_filter( 'rt_defer_to_wordfence', '__return_false' );`.
+- **To keep the theme's checks anyway:** add `add_filter( 'site_guard_defer_to_wordfence', '__return_false' );`.
 
 **CSP:** the theme's own header adds the active provider's origins automatically (front-end pages only; `wp-login.php` doesn't get the theme's header), but the live header is set by the host (see below). Add them there or in the Cloudflare Transform Rule too, and make sure the rule also covers `/wp-login.php` if login protection is on:
 
@@ -264,9 +275,11 @@ The provider script loads only on pages with a protected form, on first focus of
 
 ## Hardening
 
-`inc/hardening.php`:
+Site Guard's `hardening.php`:
 
-- **XML-RPC is off.** `xmlrpc.php` answers with 403 and no methods are available, so bots can't use it to guess passwords around the login check. The block editor and webmentions use the REST API and keep working. Incoming **pingbacks** stop, because they arrive over XML-RPC; outgoing pingbacks still work. Anything else that needs XML-RPC (e.g. Jetpack or the WordPress mobile app) stops working until this is removed.
+- **XML-RPC is off.** `xmlrpc.php` answers with 403 and no methods are available, so bots can't use it to guess passwords around the login check. The block editor and webmentions use the REST API and keep working. Anything else that needs XML-RPC (e.g. Jetpack or the WordPress mobile app) stops working.
+- **Pingbacks and trackbacks are off, both ways.** None are received (`wp-trackback.php` refuses them) and none are sent when you publish. Webmentions replace them (see below).
+- **Security headers:** X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS on HTTPS, no `X-Powered-By`, plus this theme's Content-Security-Policy (`rt_content_security_policy()` in `functions.php`, sent through Site Guard).
 - **Your username stays private:**
   - the REST user list (`/wp-json/wp/v2/users`) is only available when logged in
   - `?author=1` and `/author/…` pages return 404
@@ -328,7 +341,7 @@ A floating **reading time** indicator appears at top-right on screens 960px and 
 
 ### CSP is managed by the host, not the theme
 
-The `rt_send_security_headers()` function in `functions.php` sets a `Content-Security-Policy` header, but on this particular hosting setup (Nexcess / NewFold Digital platform) the platform completely replaces that header before the response reaches the client. The live CSP is controlled by the platform and includes additional directives for Termly (cookie consent) and Cloudflare Insights.
+`rt_content_security_policy()` in `functions.php` supplies a `Content-Security-Policy` header (Site Guard sends it), but on this particular hosting setup (Nexcess / NewFold Digital platform) the platform completely replaces that header before the response reaches the client. The live CSP is controlled by the platform and includes additional directives for Termly (cookie consent) and Cloudflare Insights.
 
 This means:
 
@@ -337,16 +350,16 @@ This means:
 - The `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy` headers set by the theme *are* passed through as-is
 - The theme's own policy is still what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter
 
-### Cloudflare IP ranges in `functions.php`
+### Cloudflare IP ranges
 
-`rt_get_visitor_ip()` (used for contact-form rate limiting) validates whether `REMOTE_ADDR` belongs to Cloudflare before trusting the `CF-Connecting-IP` header. The Cloudflare IPv4 and IPv6 CIDR ranges are hardcoded in a static array inside that function.
+Site Guard's `site_guard_client_ip()` (used for rate limits and webmention limits) trusts the `CF-Connecting-IP` header only when `REMOTE_ADDR` belongs to Cloudflare. The ranges are in `site_guard_cloudflare_ranges()` (`inc/site-guard/form-guard.php`).
 
 **These ranges change occasionally.** If rate limiting stops working correctly (all submissions appearing to come from one IP), the ranges may be stale. Verify the current list at:
 
 - <https://www.cloudflare.com/ips-v4>
 - <https://www.cloudflare.com/ips-v6>
 
-Update the `$cf_cidrs` array in `functions.php` accordingly.
+Then either update Site Guard (in every theme) or override the list here with the `site_guard_cloudflare_ranges` filter.
 
 ---
 

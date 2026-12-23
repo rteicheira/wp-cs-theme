@@ -45,7 +45,7 @@ if ( ! is_array( $links ) ) {
 
 			<div class="contact__form-wrap">
 				<form class="contact-form" id="contact-form" method="post" novalidate aria-label="<?php esc_attr_e( 'Contact form', 'russteicheira' ); ?>">
-					<?php echo rt_form_guard_fields( 'contact' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside (inc/form-guard.php). ?>
+					<?php echo site_guard_form_fields( 'contact' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside (inc/site-guard/form-guard.php). ?>
 					<div class="form-group">
 						<label for="contact-name"><?php esc_html_e( 'Your Name', 'russteicheira' ); ?></label>
 						<input type="text" id="contact-name" name="name" placeholder="<?php esc_attr_e( 'Jane Smith', 'russteicheira' ); ?>" required autocomplete="name" />
@@ -66,7 +66,7 @@ if ( ! is_array( $links ) ) {
 						<textarea id="contact-message" name="message" rows="5" placeholder="<?php esc_attr_e( "Tell me a bit about your project or what you're working on\xe2\x80\xa6", 'russteicheira' ); ?>" required></textarea>
 					</div>
 
-					<?php echo rt_captcha_field_html( 'contact' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped when built. ?>
+					<?php echo site_guard_captcha_field_html( 'contact', array( 'ajax' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped when built; the form is sent by main.js. ?>
 
 					<div class="form-status" id="form-status" role="status"></div>
 

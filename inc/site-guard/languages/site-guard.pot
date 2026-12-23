@@ -1,0 +1,320 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-23T05:07:36+00:00\n"
+"Project-Id-Version: Site Guard 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: site-guard\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#: form-guard.php:333
+msgid "You've posted several comments in a short time. Please wait a few minutes, then try again."
+msgstr ""
+
+#: form-guard.php:334
+msgid "This page was open too long or didn't load fully. Please go back, refresh the page, and post your comment again."
+msgstr ""
+
+#: form-guard.php:337
+#: form-guard.php:376
+#: spam-protection.php:708
+msgid "Your comment couldn't be verified as coming from a person. Please go back and try again."
+msgstr ""
+
+#: form-guard.php:338
+#: form-guard.php:377
+#: spam-protection.php:696
+#: spam-protection.php:709
+msgid "Comment not posted"
+msgstr ""
+
+#: form-guard.php:470
+msgid "Too many password attempts. Please wait 10 minutes, then try again."
+msgstr ""
+
+#: form-guard.php:471
+msgid "This page was open too long or didn't load fully. Please go back, refresh the page, and try again."
+msgstr ""
+
+#: form-guard.php:472
+msgid "Please complete the security check, then try again."
+msgstr ""
+
+#: form-guard.php:477
+msgid "Please try again"
+msgstr ""
+
+#: form-guard.php:497
+msgid "<strong>Error:</strong> Too many password reset requests. Please wait an hour, then try again."
+msgstr ""
+
+#: hardening.php:137
+msgid "<strong>Error:</strong> The username, email address, or password is incorrect."
+msgstr ""
+
+#: hardening.php:266
+msgid "Site search"
+msgstr ""
+
+#: hardening.php:282
+msgid "Let visitors search this site"
+msgstr ""
+
+#: hardening.php:283
+msgid "When this is off, search results pages show \"not found\" and search boxes are hidden."
+msgstr ""
+
+#: spam-protection.php:204
+#: spam-protection.php:205
+#: spam-protection.php:238
+msgid "Spam Protection"
+msgstr ""
+
+#: spam-protection.php:220
+msgid "Saved — leave blank to keep it"
+msgstr ""
+
+#: spam-protection.php:222
+msgid "Remove the saved secret key"
+msgstr ""
+
+#: spam-protection.php:224
+msgid "Kept private: it's never shown again after saving."
+msgstr ""
+
+#: spam-protection.php:243
+msgid "Checks that the contact forms, the login page, and comments are used by a person, not a bot. Choose Cloudflare Turnstile or Google reCAPTCHA; each keeps its own keys, so you can switch back and forth."
+msgstr ""
+
+#: spam-protection.php:244
+msgid "Checks that the contact forms and the login page are used by a person, not a bot. Choose Cloudflare Turnstile or Google reCAPTCHA; each keeps its own keys, so you can switch back and forth."
+msgstr ""
+
+#: spam-protection.php:250
+msgid "Spam protection is switched off in wp-config.php (SITE_GUARD_SPAM_PROTECTION_OFF), so these settings have no effect until that line is removed."
+msgstr ""
+
+#: spam-protection.php:252
+msgid "Spam protection is turned on but isn't running yet — add both the site key and the secret key for the provider you chose."
+msgstr ""
+
+#: spam-protection.php:259
+msgid "Status"
+msgstr ""
+
+#: spam-protection.php:261
+msgid "Turn on spam protection"
+msgstr ""
+
+#: spam-protection.php:265
+msgid "Protect"
+msgstr ""
+
+#: spam-protection.php:268
+msgid "Forms to protect"
+msgstr ""
+
+#: spam-protection.php:270
+msgid "Comment boxes"
+msgstr ""
+
+#: spam-protection.php:272
+msgid "Contact forms"
+msgstr ""
+
+#: spam-protection.php:273
+msgid "Log in, password reset, and registration"
+msgstr ""
+
+#: spam-protection.php:278
+msgid "Logged-in users are never checked on comments. Password-protected pages use the log in setting."
+msgstr ""
+
+#: spam-protection.php:279
+msgid "Password-protected pages use the log in setting."
+msgstr ""
+
+#: spam-protection.php:288
+msgid "Wordfence is active, so it handles log in, password reset, registration, and password-protected pages. The log in setting above is ignored while Wordfence is active. Contact forms and comments are still protected here."
+msgstr ""
+
+#: spam-protection.php:289
+msgid "Wordfence is active, so it handles log in, password reset, registration, and password-protected pages. The log in setting above is ignored while Wordfence is active. Contact forms are still protected here."
+msgstr ""
+
+#: spam-protection.php:298
+#: spam-protection.php:301
+msgid "Provider"
+msgstr ""
+
+#: spam-protection.php:302
+msgid "Cloudflare Turnstile (recommended)"
+msgstr ""
+
+#: spam-protection.php:303
+msgid "Usually invisible; no image puzzles. Doesn't use visitor data for advertising."
+msgstr ""
+
+#: spam-protection.php:305
+#: spam-protection.php:324
+msgid "Google reCAPTCHA"
+msgstr ""
+
+#: spam-protection.php:306
+msgid "v3 is invisible and score-based; v2 shows an \"I'm not a robot\" checkbox."
+msgstr ""
+
+#: spam-protection.php:312
+msgid "Cloudflare Turnstile"
+msgstr ""
+
+#: spam-protection.php:315
+#: spam-protection.php:338
+msgid "Site key"
+msgstr ""
+
+#: spam-protection.php:319
+#: spam-protection.php:342
+msgid "Secret key"
+msgstr ""
+
+#: spam-protection.php:327
+msgid "Type"
+msgstr ""
+
+#: spam-protection.php:330
+msgid "reCAPTCHA type"
+msgstr ""
+
+#: spam-protection.php:331
+msgid "v3 — invisible (recommended)"
+msgstr ""
+
+#: spam-protection.php:332
+msgid "v2 — \"I'm not a robot\" checkbox"
+msgstr ""
+
+#: spam-protection.php:333
+msgid "Your keys must be created for the same type you choose here."
+msgstr ""
+
+#: spam-protection.php:346
+msgid "Strictness (v3 only)"
+msgstr ""
+
+#: spam-protection.php:349
+msgid "Google scores each submission from 0.0 (likely a bot) to 1.0 (likely a person). Submissions below this score are blocked. 0.5 is a good default; lower it if real people are being blocked."
+msgstr ""
+
+#: spam-protection.php:356
+msgid "Getting Turnstile keys"
+msgstr ""
+
+#. translators: %s: link to the Cloudflare Turnstile dashboard
+#: spam-protection.php:362
+#, php-format
+msgid "In the %s, choose Add widget."
+msgstr ""
+
+#: spam-protection.php:363
+msgid "Cloudflare Turnstile dashboard"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: spam-protection.php:368
+#, php-format
+msgid "Add the hostname %s."
+msgstr ""
+
+#: spam-protection.php:369
+msgid "Choose the Managed widget mode. It stays hidden for almost everyone and only asks for a click when a visitor looks suspicious."
+msgstr ""
+
+#: spam-protection.php:370
+msgid "Copy the site key and secret key into the Turnstile fields above and save."
+msgstr ""
+
+#: spam-protection.php:373
+msgid "Getting reCAPTCHA keys"
+msgstr ""
+
+#. translators: %s: link to the Google reCAPTCHA admin console
+#: spam-protection.php:379
+#, php-format
+msgid "Sign in to the %s with a Google account."
+msgstr ""
+
+#: spam-protection.php:380
+msgid "Google reCAPTCHA admin console"
+msgstr ""
+
+#: spam-protection.php:384
+msgid "Choose the same type you picked above (score-based v3, or v2 \"I'm not a robot\" checkbox)."
+msgstr ""
+
+#. translators: %s: this site's domain
+#: spam-protection.php:386
+#, php-format
+msgid "Add the domain %s."
+msgstr ""
+
+#: spam-protection.php:387
+msgid "Copy the site key and secret key into the reCAPTCHA fields above and save."
+msgstr ""
+
+#: spam-protection.php:390
+msgid "Before you turn it on"
+msgstr ""
+
+#: spam-protection.php:392
+msgid "Test first: after saving, open your login page in a private window and make sure you can still log in."
+msgstr ""
+
+#. translators: %s: wp-config.php line
+#: spam-protection.php:397
+#, php-format
+msgid "If you're ever locked out (for example, the keys were deleted at the provider), add %s to wp-config.php, log in, fix the settings here, then remove that line."
+msgstr ""
+
+#: spam-protection.php:402
+msgid "Content Security Policy: if your host or a Cloudflare Transform Rule sets the CSP header, allow the provider there too. Turnstile needs https://challenges.cloudflare.com in script-src and frame-src. reCAPTCHA needs https://www.google.com and https://www.gstatic.com in script-src, and https://www.google.com and https://recaptcha.google.com in frame-src."
+msgstr ""
+
+#: spam-protection.php:403
+msgid "Privacy: both services receive visitor and device information. Mention the one you use in your Privacy Policy."
+msgstr ""
+
+#: spam-protection.php:447
+msgid "Please complete the security check, then send again."
+msgstr ""
+
+#. translators: 1: Google Privacy Policy link, 2: Google Terms of Service link
+#: spam-protection.php:473
+#, php-format
+msgid "This form is protected by reCAPTCHA and the Google %1$s and %2$s apply."
+msgstr ""
+
+#: spam-protection.php:474
+msgid "Privacy Policy"
+msgstr ""
+
+#: spam-protection.php:475
+msgid "Terms of Service"
+msgstr ""
+
+#: spam-protection.php:617
+msgid "<strong>Error:</strong> Please complete the security check, then try again."
+msgstr ""
+
+#: spam-protection.php:620
+msgid "<strong>Error:</strong> The security check didn't pass. Please try again."
+msgstr ""
+
+#: spam-protection.php:695
+msgid "Please complete the security check before posting your comment. If you don't see it, make sure JavaScript is turned on, then go back and try again."
+msgstr ""

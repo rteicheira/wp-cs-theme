@@ -1189,20 +1189,20 @@ a.card-tag:hover {
 
 /* ── SPAM PROTECTION (contact + comment forms) ─────────────── */
 /* Children join the form's flex gap only when they have content. */
-.rt-captcha { display: contents; }
-.rt-captcha__widget:empty { display: none; }
-.rt-captcha__msg {
+.site-guard-captcha { display: contents; }
+.site-guard-captcha__widget:empty { display: none; }
+.site-guard-captcha__msg {
   margin: 0;
   font-size: 0.875rem;
   color: #E05555;
 }
-.rt-captcha__note {
+.site-guard-captcha__note {
   margin: 0;
   font-size: 0.75rem;
   opacity: 0.75;
 }
-.rt-captcha__note a { color: inherit; text-decoration: underline; }
-/* Google allows hiding the v3 badge when .rt-captcha__note is shown instead. */
+.site-guard-captcha__note a { color: inherit; text-decoration: underline; }
+/* Google allows hiding the v3 badge when .site-guard-captcha__note is shown instead. */
 .grecaptcha-badge { visibility: hidden; }
 
 /* ── FOOTER ──────────────────────────────────────────────────── */
@@ -2349,7 +2349,7 @@ pre.wp-block-code {
 }
 
 /* Spam trap (inc/form-guard.php): off-screen for people, still in the DOM for bots. */
-.rt-hp {
+.site-guard-hp {
   position: absolute !important;
   left: -9999px !important;
   width: 1px;

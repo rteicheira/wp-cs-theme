@@ -327,8 +327,8 @@ if ( 'scrollRestoration' in history ) {
       status.className = 'form-status';
       status.textContent = '';
 
-      // Spam protection (spam-protection.js), when enabled, fills its token field first.
-      var captcha = window.RTCaptcha ? window.RTCaptcha.token( form ) : Promise.resolve();
+      // Spam protection (inc/site-guard/js/spam-protection.js), when enabled, fills its token field first.
+      var captcha = window.SiteGuardCaptcha ? window.SiteGuardCaptcha.token( form ) : Promise.resolve();
 
       captcha
         .then( function () {
@@ -345,10 +345,10 @@ if ( 'scrollRestoration' in history ) {
         } )
         .catch( function ( err ) {
           status.className   = 'form-status error';
-          status.textContent = ( err && err.rtCaptcha ) ? err.message : RT.contactError;
+          status.textContent = ( err && err.siteGuardCaptcha ) ? err.message : RT.contactError;
         } )
         .finally( function () {
-          if ( window.RTCaptcha ) window.RTCaptcha.reset( form );
+          if ( window.SiteGuardCaptcha ) window.SiteGuardCaptcha.reset( form );
           submit.classList.remove( 'is-loading' );
           submit.disabled = false;
           if ( status.scrollIntoView ) {
