@@ -367,7 +367,7 @@ The plain gold and gray are too pale for small text on a light background, so th
 
 ### The live CSP is set at Cloudflare, not by the theme
 
-`rt_content_security_policy()` in `functions.php` supplies a `Content-Security-Policy` header (Site Guard sends it). On the live site, a Cloudflare **Transform Rule** ("Security headers for HTML pages", added 2026-12-23) replaces it on every HTML page. It takes over from an older **Snippet** (`set_security_headers_template`), which can no longer be edited on the Free plan.
+`rt_content_security_policy()` in `functions.php` supplies a `Content-Security-Policy` header (Site Guard sends it). On the live site, a Cloudflare **Transform Rule** ("Security headers for HTML pages", added 2026-12-23) replaces it on every HTML page. It replaced an older Cloudflare Snippet, which could no longer be edited on the Free plan and has been removed.
 
 **How the rule is set up** (Rules → Transform Rules → Modify Response Header → Create rule):
 
@@ -386,12 +386,12 @@ The plain gold and gray are too pale for small text on a light background, so th
    default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.termly.io https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com https://s.w.org https://ps.w.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://app.termly.io https://us.consent.api.termly.io https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://challenges.cloudflare.com blob:; frame-ancestors 'self' https://russteicheira.net; object-src 'none'; base-uri 'self'; form-action 'self'
    ```
 3. Deploy the rule, then check that the live header ends with `form-action 'self'`, and that the cookie banner, login page, and contact form work.
-4. If the old snippet is still on, turn it off only after that, and check the same things again.
 
 **Don't turn off the rule without a replacement.** The web server adds a policy of its own, so pages would send that one and the theme's. Browsers enforce both, and the theme's doesn't allow Termly (the cookie banner), Google, or Cloudflare Insights.
 
 Also good to know:
 
+- **WP-Optimize must not minify Prism.** Its minifier breaks `js/prism.js`, and code highlighting stops working. On the live site, `/js/prism.js` is excluded under WP-Optimize → Minify → JavaScript.
 - Changes to the CSP in PHP have no effect on live HTML pages. Change the Cloudflare rule instead.
 - The theme's own policy is what dev and other installs get. It uses `frame-ancestors 'self'`, so the Customizer preview can load, and allows `https://secure.gravatar.com` for comment avatars. To change it or send none (`''`), use the `rt_content_security_policy` filter.
 - `object-src 'none'` turns off the inline PDF preview in WordPress's File block, and `form-action 'self'` blocks forms that post to another site.
