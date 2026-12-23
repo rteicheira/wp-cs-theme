@@ -1206,6 +1206,40 @@ add_filter( 'comment_form_fields', function ( $fields ) {
 	return $ordered;
 } );
 
+/**
+ * After a visitor comments, return to a confirmation above the comments. By
+ * default WordPress jumps to the new comment, which isn't there while it waits
+ * for approval, so the page only seemed to reload.
+ */
+function rt_comment_redirect( $location, $comment ) {
+	if ( ! $comment instanceof WP_Comment ) {
+		return $location;
+	}
+	$sent = '1' === (string) $comment->comment_approved ? 'posted' : 'pending';
+	return add_query_arg( 'comment-sent', $sent, strtok( $location, '#' ) ) . '#comment-notice';
+}
+add_filter( 'comment_post_redirect', 'rt_comment_redirect', 10, 2 );
+
+/**
+ * 'posted' or 'pending' right after commenting, otherwise ''.
+ */
+function rt_comment_sent() {
+	// phpcs:ignore WordPress.Security.NonceVerification -- only picks one of two fixed messages.
+	$sent = isset( $_GET['comment-sent'] ) ? wp_unslash( $_GET['comment-sent'] ) : '';
+	return in_array( $sent, array( 'posted', 'pending' ), true ) ? $sent : '';
+}
+
+// The confirmation page can show the visitor's own unapproved comment: never cache it.
+function rt_comment_sent_no_cache() {
+	if ( is_singular() && rt_comment_sent() ) {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'rt_comment_sent_no_cache', 1 );
+
 // ── SECURITY ──────────────────────────────────────────────────
 // Site Guard sends the other security headers and hides the WordPress version.
 /**

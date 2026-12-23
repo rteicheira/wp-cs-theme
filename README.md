@@ -241,6 +241,7 @@ The provider script loads only on pages with a protected form, on first focus of
 **Other public forms** (Site Guard's `form-guard.php`):
 
 - **Blog comments:** a honeypot and signed timestamp, and at most 5 comments per visitor per 10 minutes. These checks run before the Turnstile/reCAPTCHA check. Logged-in users, pingbacks, and webmentions are never checked. WordPress already holds link-heavy comments for moderation (Settings → Discussion).
+- **After commenting,** the visitor returns to a confirmation above the comments: posted, or waiting for approval. A waiting comment is shown only to the person who wrote it. That page is never cached.
 - **Comments are text only, with no website URL.** The form has no Website field, but WordPress's comment handler still accepts a `url` value from anything that posts to it directly, which is how spam bots attach links. So:
   - **Bots refused:** a logged-out comment that sends a website URL is refused, because only a bot can fill a field the form doesn't have.
   - **No website stored or shown:** no comment stores a website, and none is shown as a link, including older comments.

@@ -14,8 +14,23 @@ $_reg_count  = get_comments( array(
 	'status'  => 'approve',
 	'count'   => true,
 ) );
+// Includes the visitor's own comment while it waits for approval.
+$_has_list   = (bool) wp_list_filter( (array) $GLOBALS['wp_query']->comments, array( 'comment_type' => 'comment' ) );
+$_sent       = rt_comment_sent();
 ?>
 <div id="comments" class="comments-area">
+
+	<?php if ( $_sent ) : ?>
+		<p id="comment-notice" class="comment-notice" role="status" tabindex="-1">
+			<?php
+			if ( 'posted' === $_sent ) {
+				esc_html_e( 'Thank you! Your comment has been posted.', 'russteicheira' );
+			} else {
+				esc_html_e( 'Thank you! Your comment was received and will appear here once it\'s approved.', 'russteicheira' );
+			}
+			?>
+		</p>
+	<?php endif; ?>
 
 	<?php
 	// ── WEBMENTIONS ───────────────────────────────────────────
@@ -99,7 +114,9 @@ $_reg_count  = get_comments( array(
 				number_format_i18n( $_reg_count )
 			); ?>
 		</h2>
+	<?php endif; ?>
 
+	<?php if ( $_has_list ) : ?>
 		<ol class="comment-list">
 			<?php wp_list_comments( array(
 				'style'       => 'ol',

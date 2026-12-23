@@ -1999,6 +1999,16 @@ pre.wp-block-code {
   margin-bottom: 1.5rem;
 }
 
+/* Confirmation after commenting */
+.comment-notice {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--teal);
+  background: color-mix(in srgb, var(--teal) 10%, transparent);
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
 /* Comment list */
 .comment-list {
   list-style: none;
