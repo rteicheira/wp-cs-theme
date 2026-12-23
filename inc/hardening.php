@@ -123,7 +123,7 @@ function rt_generic_lost_password( $errors, $user_data ) {
 		return $errors;
 	}
 	// Same destination core uses after a real reset request.
-	$redirect_to = ! empty( $_REQUEST['redirect_to'] ) ? wp_unslash( $_REQUEST['redirect_to'] ) : 'wp-login.php?checkemail=confirm'; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- core's lost-password form has no nonce; wp_safe_redirect() validates it.
+	$redirect_to = ! empty( $_REQUEST['redirect_to'] ) && is_string( $_REQUEST['redirect_to'] ) ? wp_unslash( $_REQUEST['redirect_to'] ) : 'wp-login.php?checkemail=confirm'; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- core's lost-password form has no nonce; wp_safe_redirect() validates it.
 	wp_safe_redirect( $redirect_to );
 	exit;
 }
