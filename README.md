@@ -18,7 +18,7 @@ The homepage is assembled from independently controlled sections, each with conf
 >
 > Tested with WordPress 7.2 on PHP 7.4 through 8.6.
 
-![Preview Screenshot](preview/screenshot.png)
+![Preview Screenshot](screenshot.png)
 
 ## Structure
 
@@ -59,10 +59,6 @@ wp-cs-theme/
 │   ├── admin-field-counters.js ← Capability/expertise title+excerpt character counters
 │   ├── admin-code-lang.js     ← Gutenberg sidebar: code block language selector
 │   └── customizer-preview.js  ← Customizer live preview bindings
-├── preview/
-│   ├── static.html            ← Full static preview of the homepage
-│   ├── screenshot.png         ← Source image for the WP admin thumbnail
-│   └── portrait.jpg           ← Placeholder showing portrait position in About section
 ├── template-parts/
 │   ├── hero.php               ← Hero / above-the-fold section
 │   ├── about.php              ← About Me + capabilities panel
@@ -289,7 +285,7 @@ Site Guard's `hardening.php`:
   - the "Lost your password?" form shows the same "Check your email" page whether or not the account exists (an email is only sent for a real one)
 
   Posts still show the author's display name. If it's set to the login username, change *Display name publicly as* under Users → Profile.
-- **Application passwords are off.** They let apps sign in through the REST API with a separate password that skips the Turnstile/reCAPTCHA login check, and the site doesn't use them. The Application Passwords section disappears from user profiles. If an app ever needs one (e.g. the WordPress mobile app), remove the `wp_is_application_passwords_available` line.
+- **Application passwords are off.** They let apps sign in through the REST API with a separate password that skips the Turnstile/reCAPTCHA login check, and the site doesn't use them. The Application Passwords section disappears from user profiles. If an app ever needs one (e.g. the WordPress mobile app), add `add_filter( 'wp_is_application_passwords_available', '__return_true', 20 );` to `functions.php` (don't edit Site Guard).
 
 ## Webmentions
 

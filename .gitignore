@@ -1,5 +1,12 @@
-/.audits/*
-/.github/*
+/.admin/
+/.audits/
+/.ideas/
+/tests/
+/wp-content/uploads/
+.vscode/
+node_modules/
+.DS_Store
 .cspell.json
-/.ideas/*
-/tests/*
+.env*
+*.swp
+Thumbs.db
