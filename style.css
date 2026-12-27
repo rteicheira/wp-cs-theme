@@ -1,18 +1,18 @@
 /*
 Theme Name:  CS Portfolio
-Theme URI:   https://russteicheira.net
-Author:      Russ Teicheira
+Theme URI:   https://github.com/rteicheira/wp-cs-theme
+Author:      Russ Teicheira (RT Information Technology)
 Author URI:  https://russteicheira.net
-Description: Custom WordPress theme for russteicheira.net — cybersecurity, PCI compliance, and automation portfolio with blog.
-Version:     1.4
+Description: Custom WordPress theme for cybersecurity and compliance professionals. Combines a blog with a portfolio of projects, expertise, and certifications, linked by shared skills. The homepage is built from sections with their own visibility, colors, and background images.
+Version:     1.4.0
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
 Domain Path: /languages
-License:     GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License:     GNU General Public License v3
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Text Domain: russteicheira
-Tags:        portfolio, blog, one-page, dark, responsive
+Tags:        portfolio, blog, one-page, dark, responsive, cybersecurity, PCI compliance, automation
 */
 
 /*
