@@ -1427,6 +1427,9 @@ article.single-post {
   border-radius: var(--radius-sm);
   overflow-wrap: break-word;
 }
+/* Short code stays in one piece: browsers break lines after "?", "/" and "-", which cut the
+   highlight in two. Code longer than the line still wraps, inside a single box. */
+.post-content :not(pre) > code { display: inline-block; max-width: 100%; line-height: 1.5; }
 .post-content code a { color: inherit; }
 .post-content pre {
   background: var(--navy);
