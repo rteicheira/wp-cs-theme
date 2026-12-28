@@ -1,4 +1,4 @@
-# Cybersecurity & Compliance Portfolio — WordPress theme
+# Cybersecurity & Compliance Portfolio - A WordPress theme
 
 >[!IMPORTANT]
 > **I do not currently plan to publish this theme to the official WordPress theme repository.** If you find it there, it wasn't published by me.
@@ -69,7 +69,7 @@ Send yourself a test message before launch. The form uses WordPress's own mail f
 WordPress picks these automatically; there are no templates to choose.
 
 | Page | What it shows |
-|---|---|
+| --- | --- |
 | Homepage | Hero, about, certifications, expertise, projects, latest posts, and contact |
 | Blog | Post list with an optional widget sidebar |
 | Blog post | The post, with series navigation and a table of contents beside it |
@@ -173,7 +173,7 @@ Until you publish your own, these sections and the About skills show examples wi
 <summary><strong>Appearance → Customize</strong></summary>
 
 | Section | What it controls |
-|---|---|
+| --- | --- |
 | Site Identity | Site icon, tagline, and hero text colors |
 | Site Colors | Theme colors and the navigation bar |
 | Homepage Content → Hero Section | Background, typed lines, and statistics |
@@ -248,7 +248,7 @@ define( 'SITE_GUARD_SPAM_PROTECTION_OFF', true );
 <summary><strong>What happens when the spam check fails</strong></summary>
 
 | Result | Contact form | Comment |
-|--------|--------------|---------|
+| --- | --- | --- |
 | Verified | Sent | Normal moderation rules |
 | Rejected (bad/expired/reused token, low v3 score, wrong host or form) | Error message | `wp_die()` with a back link |
 | No token (the check never ran: a bot posting the form directly, or JavaScript turned off) | Sent, subject prefixed `[Unverified]` | Refused, with a "please complete the security check" message |
@@ -287,16 +287,17 @@ These notes describe how [russteicheira.net](https://russteicheira.net) is set u
 2. Add five headers, each with **Set static**. Not **Add static**: that keeps the old header and sends a second one, and browsers enforce both policies:
 
    | Header | Value |
-   |---|---|
+   | --- | --- |
    | `X-Frame-Options` | `SAMEORIGIN` |
    | `X-Content-Type-Options` | `nosniff` |
    | `Referrer-Policy` | `strict-origin-when-cross-origin` |
    | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` (WP-Optimize's saved pages lose the theme's copy) |
    | `Content-Security-Policy` | the policy below, on one line |
 
-   ```
+   ```text
    default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.termly.io https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://secure.gravatar.com https://s.w.org https://ps.w.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' blob: https://app.termly.io https://us.consent.api.termly.io https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://challenges.cloudflare.com blob:; frame-ancestors 'self' https://russteicheira.net; object-src 'none'; base-uri 'self'; form-action 'self'
    ```
+
 3. Deploy the rule, then check that the live header ends with `form-action 'self'`, and that the cookie banner, login page, and contact form work.
 
 **Don't turn off the rule without a replacement.** The web server adds a policy of its own, so pages would send that one and the theme's. Browsers enforce both, and the theme's doesn't allow Termly (the cookie banner), Google, or Cloudflare Insights.
