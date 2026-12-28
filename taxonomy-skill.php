@@ -1,4 +1,7 @@
 <?php
+/**
+ * Skill pages, and tag pages through tag.php: blog posts and projects together.
+ */
 defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
@@ -7,7 +10,7 @@ get_header();
 
 	<div class="post-list">
 
-		<p class="section-eyebrow"><?php esc_html_e( '// skill', 'russteicheira' ); ?></p>
+		<p class="section-eyebrow"><?php is_tag() ? esc_html_e( '// tag', 'russteicheira' ) : esc_html_e( '// skill', 'russteicheira' ); ?></p>
 		<h1 class="section-title">
 			<?php echo esc_html( single_term_title( '', false ) ); ?>
 		</h1>
@@ -138,7 +141,7 @@ get_header();
 			</div>
 
 		<?php else : ?>
-			<p><?php esc_html_e( 'No content found for this skill yet.', 'russteicheira' ); ?></p>
+			<p><?php is_tag() ? esc_html_e( 'No content found for this tag yet.', 'russteicheira' ) : esc_html_e( 'No content found for this skill yet.', 'russteicheira' ); ?></p>
 		<?php endif; ?>
 
 	</div>

@@ -1425,9 +1425,10 @@ function rt_series_nav() {
 	return $html;
 }
 
-// Skill taxonomy archives show blog posts and projects, not expertise CPT entries.
+// Skill and tag pages show blog posts and projects, not expertise entries. (WordPress's own
+// default for tags is posts only, so tags used just on projects led to empty pages.)
 add_action( 'pre_get_posts', function ( $query ) {
-	if ( ! is_admin() && $query->is_main_query() && $query->is_tax( 'skill' ) ) {
+	if ( ! is_admin() && $query->is_main_query() && ( $query->is_tax( 'skill' ) || $query->is_tag() ) ) {
 		$query->set( 'post_type', array( 'post', 'project' ) );
 	}
 } );

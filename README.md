@@ -75,7 +75,7 @@ WordPress picks these automatically; there are no templates to choose.
 | Blog post | The post, with series navigation and a table of contents beside it |
 | Projects | All projects |
 | Project | Description, skills, tags, and links |
-| Skill | Posts and projects that share a skill |
+| Skill or tag | Posts and projects that share a skill or tag |
 | Search, page not found, and regular pages | Matching layouts that need no setup |
 
 ## Editing guide
@@ -350,7 +350,8 @@ wp-cs-theme/
 ├── single-project.php         ← Single project page
 ├── page.php                   ← Static page template
 ├── archive-project.php        ← Project archive
-├── taxonomy-skill.php         ← Skill taxonomy archive (posts + projects)
+├── taxonomy-skill.php         ← Skill pages (posts + projects)
+├── tag.php                    ← Tag pages: same layout as skill pages
 ├── search.php                 ← Search results page
 ├── comments.php               ← Comment thread + webmention display
 ├── 404.php                    ← Not found
