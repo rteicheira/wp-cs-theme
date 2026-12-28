@@ -2,7 +2,7 @@
   "name": "wp-cs-theme",
   "private": true,
   "description": "Lists third-party code bundled with the theme so GitHub can track it. Nothing here is installed or built.",
-  "license": "GPL-2.0-or-later",
+  "license": "GPL-3.0-only",
   "dependencies": {
     "prismjs": "1.30.0"
   }
