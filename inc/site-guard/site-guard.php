@@ -3,7 +3,7 @@
  * Site Guard: hardening and spam protection for a WordPress theme.
  *
  * Version: 1.0.1
- * License: GPL-2.0-or-later
+ * License: GNU General Public License v3
  *
  * Drop this folder into a theme (e.g. inc/site-guard/), then in functions.php:
  *

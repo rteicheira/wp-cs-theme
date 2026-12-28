@@ -3,7 +3,7 @@
 Hardening and spam protection for a classic WordPress theme. Drop the folder into a theme, add two lines to `functions.php`, and it covers XML-RPC, pingbacks, usernames, security headers, and spam protection for every public form. No plugin, no settings to fill in before it works.
 
 - Version 1.0.1
-- License: GPL-2.0-or-later
+- License: GNU General Public License v3
 - Requires WordPress 6.2+ and PHP 7.4+
 
 ## Install
