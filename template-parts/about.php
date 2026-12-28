@@ -27,6 +27,10 @@ if ( $skills_raw ) {
 			$skills[] = $term; // store full object so we can link
 		}
 	}
+	// Alphabetical, whatever order they were added in.
+	usort( $skills, function ( $a, $b ) {
+		return strnatcasecmp( $a->name, $b->name );
+	} );
 } elseif ( rt_can_see_examples() ) {
 	$skills = array( 'Network Security', 'Risk Assessment', 'PCI DSS', 'Cloud Security', 'Python', 'Automation', 'Compliance', 'Incident Response' );
 } else {

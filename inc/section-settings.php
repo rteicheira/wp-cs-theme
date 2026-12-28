@@ -553,6 +553,10 @@ function rt_sections_page() {
 									$selected_data[] = array( 'id' => $st->term_id, 'name' => $st->name );
 								}
 							}
+							// Same order as the site shows them (template-parts/about.php).
+							usort( $selected_data, function ( $a, $b ) {
+								return strnatcasecmp( $a['name'], $b['name'] );
+							} );
 							$all_terms_data = array();
 							foreach ( $skill_terms as $st ) {
 								$all_terms_data[] = array( 'id' => $st->term_id, 'name' => $st->name );

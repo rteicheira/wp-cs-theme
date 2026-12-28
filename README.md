@@ -90,7 +90,7 @@ WordPress picks these automatically; there are no templates to choose.
 | Field | Notes |
 | --- | --- |
 | Body | Rich-text editor for the About Me body copy |
-| Skills | Tag-style picker; selected skills appear as gold badges below the body |
+| Skills | Tag-style picker; selected skills appear as gold badges below the body, in alphabetical order |
 | Portrait Photo | Optional circular photo displayed above the eyebrow label; leave blank to hide |
 
 **Blog** has switches for what each card shows: post date, author, category, and skills.
