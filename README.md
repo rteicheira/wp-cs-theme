@@ -452,8 +452,6 @@ Thank you for checking it out! If you decide to use it, I'd love to hear your fe
 
 ## License
 
-Theme licensed under [GNU General Public License v3](LICENSE).
-Site Guard is licensed under GNU General Public License v3.
-Prism is under the MIT License.
+Theme licensed under [GNU General Public License v3](LICENSE). Site Guard is licensed under GNU General Public License v3. Prism is under the MIT License.
 
 Developed by [Russ Teicheira](https://russteicheira.net).
