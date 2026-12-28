@@ -295,7 +295,7 @@ These notes describe how [russteicheira.net](https://russteicheira.net) is set u
    | `Content-Security-Policy` | the policy below, on one line |
 
    ```
-   default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.termly.io https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.gravatar.com https://s.w.org https://ps.w.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://app.termly.io https://us.consent.api.termly.io https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://challenges.cloudflare.com blob:; frame-ancestors 'self' https://russteicheira.net; object-src 'none'; base-uri 'self'; form-action 'self'
+   default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.termly.io https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://secure.gravatar.com https://s.w.org https://ps.w.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' blob: https://app.termly.io https://us.consent.api.termly.io https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://challenges.cloudflare.com blob:; frame-ancestors 'self' https://russteicheira.net; object-src 'none'; base-uri 'self'; form-action 'self'
    ```
 3. Deploy the rule, then check that the live header ends with `form-action 'self'`, and that the cookie banner, login page, and contact form work.
 
