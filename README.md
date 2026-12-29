@@ -344,6 +344,8 @@ wp-cs-theme/
 ├── functions.php              ← Setup, enqueue, CPTs, taxonomies, AJAX, helpers
 ├── package.json               ← Lists Prism so GitHub can track it (nothing to install or build)
 ├── package-lock.json          ← Exact Prism version, for the same purpose
+├── composer.json              ← Lists Site Guard so GitHub can track it (nothing to install or build)
+├── composer.lock              ← Exact Site Guard version, for the same purpose
 ├── theme.json                 ← Block editor color/font palette
 ├── front-page.php             ← Homepage (all sections)
 ├── index.php                  ← Blog archive / fallback archive
@@ -419,6 +421,18 @@ wp-cs-theme/
 - **Colors:** use the custom properties at the top of `css/main.css`. For small text on light backgrounds, use `--gold-text`, `--teal-text`, and `--gray-text`. On dark sections, use `--gold`, `--teal-lt`, and `--gray`.
 - **Series order:** `rt_apply_series_order()` in `functions.php` handles it for both the posts and the admin page. The order is saved as `_rt_series_order` term meta.
 - **Site Guard:** the folder is identical in every theme that uses it. Change it in its own repository, then copy it here. To add a form, follow "Adding a form" in its README.
+
+### Updating Site Guard
+
+[Site Guard](https://github.com/rteicheira/wp-site-guard) is bundled in `inc/site-guard/`, so the theme works without installing anything. `composer.json` and `composer.lock` only tell GitHub which version that is.
+
+1. Copy the new version into `inc/site-guard/`.
+2. In `composer.json`, change the version in all three places: `version`, the download `url`, and `require`. The release tag must already be on GitHub.
+3. Update `composer.lock` by running this in the theme folder:
+
+   ```bash
+   docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app composer:2 composer update --no-install
+   ```
 
 ### Updating Prism
 

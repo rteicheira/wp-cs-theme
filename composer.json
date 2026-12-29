@@ -1,0 +1,29 @@
+{
+    "name": "rteicheira/wp-cs-theme",
+    "description": "Lists Site Guard, bundled in inc/site-guard/, so GitHub can track it. Nothing here needs to be installed or built.",
+    "type": "wordpress-theme",
+    "license": "GPL-3.0-only",
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "rteicheira/wp-site-guard",
+                "version": "1.0.1",
+                "description": "Hardening and spam protection for classic WordPress themes",
+                "homepage": "https://github.com/rteicheira/wp-site-guard",
+                "license": "GPL-3.0-only",
+                "require": {
+                    "php": ">=7.4"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/rteicheira/wp-site-guard/archive/refs/tags/v1.0.1.zip"
+                }
+            }
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "rteicheira/wp-site-guard": "1.0.1"
+    }
+}

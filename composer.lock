@@ -1,0 +1,38 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "1bf43049847933e37a2be77c205c0a15",
+    "packages": [
+        {
+            "name": "rteicheira/wp-site-guard",
+            "version": "1.0.1",
+            "dist": {
+                "type": "zip",
+                "url": "https://github.com/rteicheira/wp-site-guard/archive/refs/tags/v1.0.1.zip"
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "license": [
+                "GPL-3.0-only"
+            ],
+            "description": "Hardening and spam protection for classic WordPress themes",
+            "homepage": "https://github.com/rteicheira/wp-site-guard"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=7.4"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}
