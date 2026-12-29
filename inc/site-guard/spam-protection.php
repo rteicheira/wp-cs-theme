@@ -2,7 +2,7 @@
 /**
  * Site Guard: spam protection for the theme's forms, the login page, and
  * comments (when the site has them).
- * WP Admin → Settings → Spam Protection
+ * WP Admin → Settings → Site Guard
  *
  * Providers: Cloudflare Turnstile, or Google reCAPTCHA (v3 invisible / v2
  * checkbox). Off until enabled with keys for the chosen provider; when off,
@@ -201,8 +201,8 @@ add_action( 'admin_init', 'site_guard_captcha_register_settings' );
 // ── ADMIN SCREEN ──────────────────────────────────────────────
 function site_guard_captcha_admin_menu() {
 	add_options_page(
-		__( 'Spam Protection', 'site-guard' ),
-		__( 'Spam Protection', 'site-guard' ),
+		__( 'Site Guard', 'site-guard' ),
+		__( 'Site Guard', 'site-guard' ),
 		'manage_options',
 		'site-guard-spam-protection',
 		'site_guard_captcha_render_settings'
@@ -235,7 +235,7 @@ function site_guard_captcha_render_settings() {
 	$comments = site_guard_config( 'comments' );
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Spam Protection', 'site-guard' ); ?></h1>
+		<h1><?php esc_html_e( 'Site Guard', 'site-guard' ); ?></h1>
 		<p>
 			<?php
 			echo esc_html(

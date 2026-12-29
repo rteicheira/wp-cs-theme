@@ -1,5 +1,5 @@
 /**
- * Site Guard: spam protection (Settings → Spam Protection). Cloudflare
+ * Site Guard: spam protection (Settings → Site Guard). Cloudflare
  * Turnstile or Google reCAPTCHA for the theme's forms, the login page, and
  * comments. Markup comes from site_guard_captcha_field_html().
  *

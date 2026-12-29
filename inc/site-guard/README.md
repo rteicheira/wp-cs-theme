@@ -2,7 +2,7 @@
 
 Hardening and spam protection for a classic WordPress theme. Drop the folder into a theme, add two lines to `functions.php`, and it covers XML-RPC, pingbacks, usernames, security headers, and spam protection for every public form. No plugin, no settings to fill in before it works.
 
-- Version 1.0.1
+- Version 1.0.2
 - License: GNU General Public License v3
 - Requires WordPress 6.2+ and PHP 7.4+
 
@@ -66,7 +66,7 @@ Hardening and spam protection for a classic WordPress theme. Drop the folder int
   - password reset: 5 per hour
   - each limit's clock starts at the first submission; for IPv6, a whole /64 network counts as one visitor
   - registration off (unless the theme allows it)
-- **Optional:** **Settings → Spam Protection** adds Cloudflare Turnstile (recommended) or Google reCAPTCHA v3/v2.
+- **Optional:** **Settings → Site Guard** adds Cloudflare Turnstile (recommended) or Google reCAPTCHA v3/v2.
   - If the check can't run on a contact form, the message is still delivered, flagged "unverified".
   - The login page refuses a missing token. Only a provider outage lets a login through, so an outage can't lock you out.
   - **Locked out?** Add `define( 'SITE_GUARD_SPAM_PROTECTION_OFF', true );` to `wp-config.php`.
@@ -137,7 +137,7 @@ if ( window.SiteGuardCaptcha ) SiteGuardCaptcha.reset( form );
 site-guard.php        loader and settings
 hardening.php         XML-RPC, pingbacks, usernames, unwanted pages, search switch, security headers
 form-guard.php        honeypot, timestamp, rate limits, visitor IP, comments, page passwords, reset, sign-ups
-spam-protection.php   Settings → Spam Protection: Turnstile / reCAPTCHA
+spam-protection.php   Settings → Site Guard: Turnstile / reCAPTCHA
 comments-off.php      comments closed everywhere ('comments' => false)
 js/spam-protection.js the captcha on the page
 languages/            site-guard.pot (text domain: site-guard)
