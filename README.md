@@ -60,7 +60,7 @@ It's built for a cybersecurity and compliance professional, and combines a perso
 5. **Sections:** write the About text, add your contact links, and choose which homepage sections to show.
 6. **Certifications, Expertise, Capabilities,** and **Projects:** add your own entries. They replace the examples.
 7. **Appearance → Menus:** create menus and assign them to Primary Navigation and Footer Navigation. Until you do, the header shows a standard menu.
-8. **Settings → Spam Protection** (optional): add Cloudflare Turnstile or Google reCAPTCHA keys.
+8. **Settings → Site Guard** (optional): add Cloudflare Turnstile or Google reCAPTCHA keys.
 
 Send yourself a test message before launch. The form uses WordPress's own mail function, so the server must be able to send email.
 
@@ -426,7 +426,7 @@ wp-cs-theme/
 
 [Site Guard](https://github.com/rteicheira/wp-site-guard) is bundled in `inc/site-guard/`, so the theme works without installing anything. `composer.json` and `composer.lock` only tell GitHub which version that is.
 
-1. Copy the new version into `inc/site-guard/`.
+1. Copy the new version into `inc/site-guard/`, and change the version number in `inc/site-guard/README.md`.
 2. In `composer.json`, change the version in all three places: `version`, the download `url`, and `require`. The release tag must already be on GitHub.
 3. Update `composer.lock` by running this in the theme folder:
 
