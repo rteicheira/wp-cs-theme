@@ -4,9 +4,10 @@
  *
  * On every site:
  * - XML-RPC is switched off entirely. Its login methods would let bots guess
- *   passwords around the Turnstile/reCAPTCHA login check (Settings → Spam
- *   Protection), and system.multicall lets them try hundreds per request.
- *   The block editor and apps use the REST API instead.
+ *   passwords around the Turnstile/reCAPTCHA login check (Settings → Site
+ *   Guard), and system.multicall lets them try hundreds per request.
+ *   The block editor and apps use the REST API instead. Jetpack is the one
+ *   exception, when it's allowed under Settings → Site Guard.
  * - Pingbacks and trackbacks are off, both ways: none are received
  *   (wp-trackback.php refuses them) and none are sent when you publish.
  *   They're almost entirely spam today. (Webmentions, which use the REST API,
@@ -31,15 +32,41 @@ defined( 'ABSPATH' ) || exit;
 
 
 // ── XML-RPC: OFF ──────────────────────────────────────────────
-add_filter( 'xmlrpc_enabled', '__return_false' );       // Login-based methods refuse to run.
-add_filter( 'xmlrpc_methods', '__return_empty_array' ); // No methods at all (incl. via system.multicall).
-remove_action( 'wp_head', 'rsd_link' );                 // Don't advertise the endpoint.
+add_filter( 'xmlrpc_enabled', '__return_false' ); // Login-based methods refuse to run, with or without Jetpack.
+remove_action( 'wp_head', 'rsd_link' );           // Don't advertise the endpoint.
 
 /**
- * Answer any request to xmlrpc.php with 403 before it's processed.
+ * Whether Jetpack may use xmlrpc.php: the box is checked (Settings → Site
+ * Guard, off by default) and Jetpack, or another plugin that uses its
+ * connection, is active. Deactivating it closes xmlrpc.php again.
+ */
+function site_guard_jetpack_allowed() {
+	return '1' === (string) get_option( 'site_guard_jetpack', '0' )
+		&& class_exists( 'Automattic\Jetpack\Connection\Manager' );
+}
+
+/**
+ * No methods at all (incl. via system.multicall), or only Jetpack's own when
+ * it's allowed. Jetpack registers those for its own requests only, and checks
+ * that they come from WordPress.com. Runs last, so nothing can add one back.
+ */
+function site_guard_xmlrpc_methods( $methods ) {
+	if ( ! site_guard_jetpack_allowed() ) {
+		return array();
+	}
+	return array_filter( (array) $methods, function ( $name ) {
+		return 0 === strpos( (string) $name, 'jetpack.' );
+	}, ARRAY_FILTER_USE_KEY );
+}
+add_filter( 'xmlrpc_methods', 'site_guard_xmlrpc_methods', PHP_INT_MAX );
+
+/**
+ * Answer any request to xmlrpc.php with 403 before it's processed, unless
+ * Jetpack is allowed. Its health check also loads the plain address, so the
+ * limit is then on the methods above, not on the request.
  */
 function site_guard_block_xmlrpc_requests() {
-	if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+	if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST && ! site_guard_jetpack_allowed() ) {
 		status_header( 403 );
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		echo 'XML-RPC is disabled on this site.';

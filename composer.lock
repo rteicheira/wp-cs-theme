@@ -4,14 +4,14 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8958fd1492854710ffef2c9143affee6",
+    "content-hash": "5a0630619a015e1ab88f05608b0dbf0a",
     "packages": [
         {
             "name": "rteicheira/wp-site-guard",
-            "version": "1.0.2",
+            "version": "1.1.0",
             "dist": {
                 "type": "zip",
-                "url": "https://github.com/rteicheira/wp-site-guard/archive/refs/tags/v1.0.2.zip"
+                "url": "https://github.com/rteicheira/wp-site-guard/archive/refs/tags/v1.1.0.zip"
             },
             "require": {
                 "php": ">=7.4"

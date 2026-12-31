@@ -2,7 +2,7 @@
 /**
  * Site Guard: hardening and spam protection for a WordPress theme.
  *
- * Version: 1.0.2
+ * Version: 1.1.0
  * License: GNU General Public License v3
  *
  * Drop this folder into a theme (e.g. inc/site-guard/), then in functions.php:
@@ -27,7 +27,7 @@ if ( defined( 'SITE_GUARD_VERSION' ) ) {
 	return; // Already loaded (e.g. by a parent theme).
 }
 
-define( 'SITE_GUARD_VERSION', '1.0.2' );
+define( 'SITE_GUARD_VERSION', '1.1.0' );
 define( 'SITE_GUARD_DIR', __DIR__ );
 
 /**

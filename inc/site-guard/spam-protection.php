@@ -194,8 +194,23 @@ function site_guard_captcha_register_settings() {
 			'show_in_rest'      => false,
 		)
 	);
+	// On the same screen; read by site_guard_jetpack_allowed() in hardening.php.
+	register_setting(
+		'site_guard_spam_protection',
+		'site_guard_jetpack',
+		array(
+			'type'              => 'string',
+			'default'           => '0',
+			'sanitize_callback' => 'site_guard_sanitize_jetpack_setting',
+			'show_in_rest'      => false,
+		)
+	);
 }
 add_action( 'admin_init', 'site_guard_captcha_register_settings' );
+
+function site_guard_sanitize_jetpack_setting( $value ) {
+	return empty( $value ) ? '0' : '1';
+}
 
 
 // ── ADMIN SCREEN ──────────────────────────────────────────────
@@ -347,6 +362,18 @@ function site_guard_captcha_render_settings() {
 					<td>
 						<input type="number" id="site-guard-rc-threshold" name="<?php echo esc_attr( $name ); ?>[rc_threshold]" value="<?php echo esc_attr( $s['rc_threshold'] ); ?>" min="0.1" max="0.9" step="0.1" class="small-text">
 						<p class="description"><?php esc_html_e( 'Google scores each submission from 0.0 (likely a bot) to 1.0 (likely a person). Submissions below this score are blocked. 0.5 is a good default; lower it if real people are being blocked.', 'site-guard' ); ?></p>
+					</td>
+				</tr>
+			</table>
+
+			<h2><?php esc_html_e( 'Jetpack', 'site-guard' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Connection', 'site-guard' ); ?></th>
+					<td>
+						<input type="hidden" name="site_guard_jetpack" value="0">
+						<label><input type="checkbox" name="site_guard_jetpack" value="1" <?php checked( '1', (string) get_option( 'site_guard_jetpack', '0' ) ); ?>> <?php esc_html_e( 'Let Jetpack connect to this site', 'site-guard' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Jetpack needs xmlrpc.php, which Site Guard blocks. This opens it for Jetpack only: signing in there with a username and password stays off. It has no effect while Jetpack isn\'t active.', 'site-guard' ); ?></p>
 					</td>
 				</tr>
 			</table>

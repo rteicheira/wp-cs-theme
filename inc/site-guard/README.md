@@ -2,7 +2,7 @@
 
 Hardening and spam protection for a classic WordPress theme. Drop the folder into a theme, add two lines to `functions.php`, and it covers XML-RPC, pingbacks, usernames, security headers, and spam protection for every public form. No plugin, no settings to fill in before it works.
 
-- Version 1.0.2
+- Version 1.1.0
 - License: GNU General Public License v3
 - Requires WordPress 6.2+ and PHP 7.4+
 
@@ -43,6 +43,7 @@ Hardening and spam protection for a classic WordPress theme. Drop the folder int
 ### On every site (`hardening.php`)
 
 - **XML-RPC is off.** `xmlrpc.php` answers 403 and has no methods, so bots can't use it to guess passwords around the login check.
+  - **Using Jetpack?** Check **Settings → Site Guard → Let Jetpack connect to this site**. Only Jetpack's own methods are opened, and password sign-in there stays off. It has no effect while Jetpack isn't active. This also covers other plugins that use Jetpack's connection.
 - **Pingbacks and trackbacks are off, both ways.** None are received (`wp-trackback.php` refuses them) and none are sent when you publish. Enclosures and update services are left alone. Webmentions (REST API) are a separate feature a theme can add.
 - **Application passwords are off.** They let apps sign in with a separate password that skips the login check.
 - **Usernames stay private:**
