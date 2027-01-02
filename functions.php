@@ -111,6 +111,25 @@ function rt_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'rt_enqueue_assets' );
 
 
+// ── BLOCK STYLES ─────────────────────────────────────────────
+// Options in the editor's Styles panel; the CSS is under "STANDALONE PAGES" in
+// main.css. Ready-made layouts that use them are in patterns/.
+function rt_register_block_styles() {
+	register_block_style( 'core/columns', array(
+		'name'  => 'rt-cards',
+		'label' => __( 'Cards', 'russteicheira' ),
+	) );
+	register_block_style( 'core/group', array(
+		'name'  => 'rt-banner',
+		'label' => __( 'Banner', 'russteicheira' ),
+	) );
+	register_block_pattern_category( 'russteicheira', array(
+		'label' => __( 'Russ Teicheira', 'russteicheira' ),
+	) );
+}
+add_action( 'init', 'rt_register_block_styles', 9 ); // Before WordPress loads patterns/ (init, 10).
+
+
 // ── LOGO ─────────────────────────────────────────────────────
 // Used in the nav and the footer: the site icon or, without one, the site
 // title's initials.

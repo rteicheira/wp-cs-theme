@@ -76,7 +76,8 @@ WordPress picks these automatically; there are no templates to choose.
 | Projects | All projects |
 | Project | Description, skills, tags, and links |
 | Skill or tag | Posts and projects that share a skill or tag |
-| Search, page not found, and regular pages | Matching layouts that need no setup |
+| Regular pages | A dark title band with an optional introduction, then the page's content |
+| Search and page not found | Matching layouts that need no setup |
 
 ## Editing guide
 
@@ -155,6 +156,16 @@ Until you publish your own, these sections and the About skills show examples wi
 - Each post in a series shows the full list, with the current post highlighted and its "Part X of Y" position.
 - Posts are ordered by publish date. Administrators can drag them into a different order under **Posts → Manage Series**.
 - Posts added after you save an order go at the end.
+
+</details>
+
+<details>
+<summary><strong>Regular pages</strong></summary>
+
+- **Introduction:** text in the page's **Excerpt** box appears under the title.
+- **Cards:** select a **Columns** block and choose **Styles → Cards**. Cards stack on small screens.
+- **Banner:** select a **Group** block and choose **Styles → Banner** for a dark box, such as a call to action.
+- **Ready-made layouts:** in the block inserter, open **Patterns → Russ Teicheira** for **Service page** and **Contact banner**.
 
 </details>
 
@@ -379,6 +390,7 @@ wp-cs-theme/
 │   ├── admin-field-counters.js ← Capability/expertise title+excerpt character counters
 │   ├── admin-code-lang.js     ← Gutenberg sidebar: code block language selector
 │   └── customizer-preview.js  ← Customizer live preview bindings
+├── patterns/                  ← Ready-made editor layouts (raise the theme version after changing these: WordPress caches them by version)
 ├── template-parts/
 │   ├── hero.php               ← Hero / above-the-fold section
 │   ├── about.php              ← About Me + capabilities panel
@@ -404,10 +416,9 @@ wp-cs-theme/
 | Breakpoint | Behavior |
 | --- | --- |
 | > 1024px | Full desktop layout |
-| ≤ 1024px | Expertise grid → 2 col, footer adjusts |
+| ≤ 1024px | Hamburger nav activates; expertise grid → 2 col, footer adjusts |
 | ≥ 960px | Floating reading-time indicator on single posts |
 | ≤ 900px | About/Contact stack to 1 col, blog sidebar hides; single post switches from two-column (body + sidebar) to stacked |
-| ≤ 768px | Hamburger nav activates |
 | ≤ 640px | All grids → 1 col; back-to-top button anchored to visual viewport |
 | ≤ 420px | Related posts, blog sidebar widgets, and the 404 search box tighten further |
 
