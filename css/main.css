@@ -1390,6 +1390,8 @@ article.single-post {
   margin: 0 auto;
   padding: calc(64px + 1.5rem) var(--gutter) 4rem;
 }
+/* Projects are as wide as regular pages, and their text fills the width */
+article.single-post.type-project { max-width: var(--max-width); }
 .single-post__header { margin-bottom: 2rem; }
 .single-post__skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
 .single-post__meta {
@@ -1812,7 +1814,7 @@ pre.wp-block-code {
   border-bottom: 1px solid var(--border);
 }
 
-/* ── STANDALONE PAGES (page.php) ─────────────────────────────── */
+/* ── STANDALONE PAGES (page.php); text rules shared with projects ─ */
 .page-hero {
   position: relative;
   background: var(--navy);
@@ -1853,10 +1855,10 @@ pre.wp-block-code {
 /* Text keeps a readable line length; cards, banners, tables, and images use the full width.
    The plain div is pasted HTML, such as a generated privacy or cookie policy. */
 .standard-page .post-content > :where(p, ul, ol, h2, h3, h4, blockquote, div:not([class*="wp-block"])) { max-width: 760px; }
-.standard-page .post-content { font-size: 1.0625rem; line-height: 1.75; }
-.standard-page .post-content h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; margin: 3rem 0 1rem; }
-.standard-page .post-content > :first-child { margin-top: 0; }
-.standard-page .post-content > :last-child { margin-bottom: 0; }
+:is(.standard-page, .type-project) .post-content { font-size: 1.0625rem; line-height: 1.75; }
+:is(.standard-page, .type-project) .post-content h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; margin: 3rem 0 1rem; }
+:is(.standard-page, .type-project) .post-content > :first-child { margin-top: 0; }
+:is(.standard-page, .type-project) .post-content > :last-child { margin-bottom: 0; }
 
 /* Block styles, chosen in the editor: Columns → Cards, Group → Banner */
 .wp-block-columns.is-style-rt-cards {
