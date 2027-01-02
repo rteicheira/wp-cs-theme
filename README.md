@@ -174,7 +174,7 @@ Until you publish your own, these sections and the About skills show examples wi
 
 - **Table of contents:** appears when a post has three or more H2 or H3 headings.
 - **Sidebar:** the series list and table of contents sit beside the post on wide screens and above it on screens 900px and narrower. A post with neither uses the full width.
-- **Reading time:** floats at the top right on screens 960px and wider, and shows in the post header on smaller ones.
+- **Reading time:** floats at the top right on screens 960px and wider (1360px for a post with no series list or table of contents), and shows in the post header on smaller ones.
 - **Code blocks:** choose the language in the block's **Syntax Highlighting** panel.
 - **Password-protected posts** hide the table of contents, reading time, and featured image until the password is entered. Protected projects also hide their links.
 
@@ -417,7 +417,7 @@ wp-cs-theme/
 | --- | --- |
 | > 1024px | Full desktop layout |
 | ≤ 1024px | Hamburger nav activates; expertise grid → 2 col, footer adjusts |
-| ≥ 960px | Floating reading-time indicator on single posts |
+| ≥ 960px | Floating reading-time indicator on single posts (≥ 1360px on posts without a sidebar) |
 | ≤ 900px | About/Contact stack to 1 col, blog sidebar hides; single post switches from two-column (body + sidebar) to stacked |
 | ≤ 640px | All grids → 1 col; back-to-top button anchored to visual viewport |
 | ≤ 420px | Related posts, blog sidebar widgets, and the 404 search box tighten further |
